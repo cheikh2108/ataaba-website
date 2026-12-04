@@ -55,7 +55,7 @@ html.light .theme-dark-only { display: none !important; }
 /* Héro : ombre de la courbe et photo de fond selon le thème */
 .hero-curve-shadow { filter: drop-shadow(30px 0 40px rgba(0, 0, 0, 1)); }
 html.light .hero-curve-shadow { filter: drop-shadow(24px 0 32px rgba(15, 23, 42, 0.14)); }
-html.light .hero-bg-img { opacity: 0.4; mix-blend-mode: multiply; }
+html.light .hero-bg-img { opacity: 0.2; mix-blend-mode: multiply; }
 
 /* Transition douce lors du changement de thème */
 html.theme-switching,

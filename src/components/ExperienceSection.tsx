@@ -149,7 +149,7 @@ export default function ExperienceSection() {
 
                 {/* Bottom caption */}
                 <div className="absolute left-6 bottom-5 z-10">
-                  <span className="text-xs uppercase tracking-[0.18em] text-cyan-400 font-mono font-semibold">
+                  <span className="text-xs uppercase tracking-[0.18em] text-cyan-400 font-mono font-semibold rounded bg-background/85 px-2 py-1 backdrop-blur-sm">
                     {step.number} — {step.title}
                   </span>
                 </div>
@@ -193,7 +193,7 @@ export default function ExperienceSection() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-60" />
                   <div className="absolute left-4 bottom-4 z-10">
-                    <span className="text-xs uppercase tracking-[0.18em] text-cyan-400 font-mono font-semibold">
+                    <span className="text-xs uppercase tracking-[0.18em] text-cyan-400 font-mono font-semibold rounded bg-background/85 px-2 py-1 backdrop-blur-sm">
                       {step.number} — {step.title}
                     </span>
                   </div>

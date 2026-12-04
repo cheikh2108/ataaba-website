@@ -23,6 +23,7 @@ export default function AmbientCanvas() {
       precision highp float;
       uniform vec2 u_resolution;
       uniform float u_time;
+      uniform float u_light;
 
       void main() {
         vec2 uv = gl_FragCoord.xy / u_resolution.xy;
@@ -32,8 +33,9 @@ export default function AmbientCanvas() {
         float wave = sin(uv.x * 2.0 + u_time * 0.5) * 0.5 + 0.5;
         float wave2 = cos(uv.y * 3.0 - u_time * 0.3) * 0.5 + 0.5;
 
-        vec3 darkBase = vec3(0.01, 0.01, 0.02);
-        vec3 cyanTint = vec3(0.0, 0.05, 0.08);
+        // Mode sombre : fond presque noir ; mode clair : fond blanc cassé teinté de cyan
+        vec3 darkBase = mix(vec3(0.01, 0.01, 0.02), vec3(0.97, 0.97, 0.96), u_light);
+        vec3 cyanTint = mix(vec3(0.0, 0.05, 0.08), vec3(0.86, 0.95, 0.97), u_light);
         vec3 finalColor = mix(darkBase, cyanTint, wave * wave2);
 
         gl_FragColor = vec4(finalColor + noise, 1.0);
@@ -78,6 +80,7 @@ export default function AmbientCanvas() {
 
     const resolutionLocation = gl.getUniformLocation(program, "u_resolution")
     const timeLocation = gl.getUniformLocation(program, "u_time")
+    const lightLocation = gl.getUniformLocation(program, "u_light")
 
     let animationId: number
 
@@ -91,6 +94,7 @@ export default function AmbientCanvas() {
       }
       gl.uniform2f(resolutionLocation, canvas.width, canvas.height)
       gl.uniform1f(timeLocation, time * 0.001)
+      gl.uniform1f(lightLocation, document.documentElement.classList.contains('light') ? 1 : 0)
       gl.drawArrays(gl.TRIANGLES, 0, 6)
       animationId = requestAnimationFrame(render)
     }
