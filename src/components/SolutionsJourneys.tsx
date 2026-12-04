@@ -116,58 +116,49 @@ export default function SolutionsJourneys() {
     }
   ]
 
+  // Mise en page : défilement au doigt sur mobile, défilement horizontal épinglé sur ordinateur
   useEffect(() => {
-    if (typeof window === 'undefined') return
-
-    gsap.registerPlugin(ScrollTrigger)
-
-    // Check mobile
     const mediaQuery = window.matchMedia('(max-width: 860px)')
-    setIsMobile(mediaQuery.matches)
+    const update = () => setIsMobile(mediaQuery.matches)
+    update()
+    mediaQuery.addEventListener('change', update)
+    return () => mediaQuery.removeEventListener('change', update)
+  }, [])
 
-    const handleResize = () => setIsMobile(mediaQuery.matches)
-    mediaQuery.addEventListener('change', handleResize)
-
+  // Animation GSAP uniquement sur ordinateur. gsap.matchMedia annule proprement tout
+  // (décalage de la piste, épinglage) quand on passe en mobile : sans cela, le décalage
+  // restait appliqué sur téléphone et les cartes sortaient de l'écran.
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger)
     const pin = pinRef.current
     const track = trackRef.current
     const bar = barRef.current
+    if (!pin || !track) return
 
-    if (!pin || !track || isMobile) {
-      return () => mediaQuery.removeEventListener('change', handleResize)
-    }
+    const mm = gsap.matchMedia()
+    mm.add('(min-width: 861px) and (prefers-reduced-motion: no-preference)', () => {
+      const getDist = () => Math.max(0, track.scrollWidth - window.innerWidth)
 
-    // Check for reduced motion
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (prefersReducedMotion) return () => mediaQuery.removeEventListener('change', handleResize)
+      const moveTimeline = gsap.to(track, {
+        x: () => -getDist(),
+        ease: 'none',
+        scrollTrigger: {
+          trigger: pin.parentElement,
+          start: 'top top',
+          end: () => `+=${getDist()}`,
+          pin: pin,
+          scrub: 1,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            if (bar) gsap.set(bar, { scaleX: self.progress })
+          },
+        },
+      })
 
-    // Calculate overflow
-    const getDist = () => Math.max(0, track.scrollWidth - window.innerWidth)
-
-    // Main horizontal scroll animation
-    const moveTimeline = gsap.to(track, {
-      x: () => -getDist(),
-      ease: 'none',
-      scrollTrigger: {
-        trigger: pin.parentElement,
-        start: 'top top',
-        end: () => `+=${getDist()}`,
-        pin: pin,
-        scrub: 1,
-        invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          if (bar) {
-            gsap.set(bar, { scaleX: self.progress })
-          }
-        }
-      }
-    })
-
-    // Card animations
-    const cards = track.querySelectorAll('.journey-card')
-    cards.forEach((card) => {
-      // Parallax on images
-      const img = card.querySelector('.journey-img')
-      if (img) {
+      // Parallaxe des images
+      track.querySelectorAll('.journey-card').forEach((card) => {
+        const img = card.querySelector('.journey-img')
+        if (!img) return
         gsap.fromTo(
           img,
           { xPercent: -4 },
@@ -179,22 +170,15 @@ export default function SolutionsJourneys() {
               containerAnimation: moveTimeline,
               start: 'left right',
               end: 'right left',
-              scrub: true
-            }
+              scrub: true,
+            },
           }
         )
-      }
+      })
     })
 
-    return () => {
-      mediaQuery.removeEventListener('change', handleResize)
-      ScrollTrigger.getAll().forEach((trigger) => {
-        if (trigger.vars.trigger === pin.parentElement || trigger.vars.containerAnimation === moveTimeline) {
-          trigger.kill()
-        }
-      })
-    }
-  }, [isMobile])
+    return () => mm.revert()
+  }, [])
 
   return (
     <section className={`relative bg-background ${isMobile ? 'mobile' : ''}`}>
