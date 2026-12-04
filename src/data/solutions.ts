@@ -71,11 +71,12 @@ export const sectors: Sector[] = [
       {
         id: 'satisfclient',
         name: 'SatisClient',
-        description: 'Gestion de la satisfaction, des avis, réclamations, suggestions et mécanismes de redevabilité.',
-        status: 'development',
+        description: "Gestion de la satisfaction, des avis, réclamations et suggestions sur tous vos établissements, avec file d'attente connectée : ticket par QR code, appel au guichet et avis après le service.",
+        status: 'ready',
         icon: 'solar:star-linear',
-        features: ['Satisfaction', 'Réclamations', 'Avis clients', 'Redevabilité'],
-        image: 'https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1200&q=80',
+        url: 'https://satisclient.org',
+        features: ['Avis clients', 'Réclamations', "File d'attente", 'Redevabilité'],
+        image: '/projects/satisclient.png',
         year: '2025',
         tagline: 'Écoutez vos clients. Améliorez votre service.'
       }
@@ -125,11 +126,12 @@ export const sectors: Sector[] = [
       {
         id: 'saliha-health',
         name: 'SALIHA HEALTH',
-        description: 'Gestion des cliniques, cabinets médicaux, structures paramédicales et autres établissements de santé.',
-        status: 'development',
+        description: 'Gestion des cabinets médicaux, laboratoires, cliniques et groupes de santé : patients, consultations, laboratoire, imagerie, hospitalisation, facturation et pharmacie.',
+        status: 'ready',
         icon: 'solar:heart-pulse-linear',
-        features: ['Dossiers patients', 'Consultations', 'Pharmacie', 'Facturation'],
-        image: 'https://images.unsplash.com/photo-1631217868264-e5b90bb7e133?w=1200&q=80',
+        url: 'https://salihahealth.com',
+        features: ['Dossiers patients', 'Consultations', 'Laboratoire & imagerie', 'Pharmacie', 'Facturation'],
+        image: '/projects/salihahealth.png',
         year: '2025',
         tagline: 'La santé digitale au service des patients.'
       }

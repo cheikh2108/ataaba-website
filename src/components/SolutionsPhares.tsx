@@ -42,17 +42,17 @@ export default function SolutionsPhares() {
     },
     {
       name: 'SALIHA HEALTH',
-      description: 'Gestion hospitalière complète pour cliniques, cabinets médicaux et structures de santé',
+      description: 'Gestion complète des cabinets médicaux, laboratoires, cliniques et groupes de santé',
       category: 'Santé',
       icon: 'solar:health-bold',
       features: ['Dossier médical', 'Pharmacie', 'Rendez-vous']
     },
     {
-      name: 'NAATALIX',
-      description: 'Gestion commerciale complète : ventes, achats, stocks, clients, fournisseurs, dépenses, créances et rentabilité',
-      category: 'Gestion Commerciale',
-      icon: 'solar:cart-large-bold',
-      features: ['Ventes & Achats', 'Gestion stocks', 'Créances & Dettes']
+      name: 'SatisClient',
+      description: "Satisfaction client multi-établissements : avis, réclamations et file d'attente avec avis après le service",
+      category: 'Satisfaction Client',
+      icon: 'solar:star-bold',
+      features: ['Avis & réclamations', "File d'attente", 'Tableaux de bord']
     }
   ]
 
