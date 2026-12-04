@@ -13,7 +13,14 @@ export default function Footer() {
                 src="/logo-full.png"
                 alt="ATAABA EXPERTISE"
                 fill
-                className="object-contain object-left"
+                className="object-contain object-left theme-dark-only"
+                sizes="192px"
+              />
+              <Image
+                src="/logo-full-dark.png"
+                alt="ATAABA EXPERTISE"
+                fill
+                className="object-contain object-left theme-light-only"
                 sizes="192px"
               />
             </div>

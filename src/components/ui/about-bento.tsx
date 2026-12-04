@@ -62,7 +62,7 @@ export function AboutBento() {
           </Card>
 
           {/* Stat Card - 360° */}
-          <Card className="bg-cyan-400 rounded-lg p-8 text-[#09090B] flex flex-col border-none justify-between">
+          <Card className="bg-cyan-400 rounded-lg p-8 text-on-accent flex flex-col border-none justify-between">
             <span className="text-[10px] font-mono font-semibold uppercase tracking-widest opacity-70">
               Accompagnement
             </span>
@@ -93,7 +93,7 @@ export function AboutBento() {
           {/* CTA Card - 2x1 */}
           <a
             href="/contact"
-            className="md:col-span-2 rounded-lg p-6 md:p-8 border border-zinc-800/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 cursor-pointer bg-zinc-950/30 hover:bg-zinc-900/50 hover:border-cyan-400/30 transition-all duration-300 backdrop-blur-sm group focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-[#09090B]"
+            className="md:col-span-2 rounded-lg p-6 md:p-8 border border-zinc-800/50 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 cursor-pointer bg-zinc-950/30 hover:bg-zinc-900/50 hover:border-cyan-400/30 transition-all duration-300 backdrop-blur-sm group focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-background"
           >
             <div className="space-y-1 flex-1">
               <h4 className="text-xl md:text-2xl font-thin tracking-tight text-zinc-100">
@@ -103,13 +103,13 @@ export function AboutBento() {
                 Transformons vos ambitions digitales
               </p>
             </div>
-            <div className="size-14 md:size-16 rounded-full flex items-center justify-center bg-cyan-400 text-[#09090B] group-hover:scale-105 transition-transform duration-300">
+            <div className="size-14 md:size-16 rounded-full flex items-center justify-center bg-cyan-400 text-on-accent group-hover:scale-105 transition-transform duration-300">
               <span className="text-2xl">→</span>
             </div>
           </a>
 
           {/* Solutions Count Card */}
-          <Card className="bg-gradient-to-br from-cyan-400/90 to-cyan-500 rounded-lg p-8 text-[#09090B] flex flex-col justify-between border-none">
+          <Card className="bg-gradient-to-br from-cyan-400/90 to-cyan-500 rounded-lg p-8 text-on-accent flex flex-col justify-between border-none">
             <span className="text-[10px] font-mono font-semibold uppercase tracking-widest opacity-70">
               Solutions
             </span>

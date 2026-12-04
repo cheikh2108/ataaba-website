@@ -153,7 +153,7 @@ export default function AboutPage() {
                     sizes="(max-width: 1024px) 100vw, 45vw"
                   />
                   {/* Overlay gradient */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-transparent to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent" />
                 </div>
 
                 {/* Bio */}
@@ -262,7 +262,7 @@ export default function AboutPage() {
               <div className="flex flex-wrap items-center justify-center gap-4">
                 <a
                   href="/contact"
-                  className="inline-flex items-center gap-3 px-8 py-4 rounded-lg bg-cyan-400 text-[#09090B] hover:bg-cyan-500 transition-colors duration-300"
+                  className="inline-flex items-center gap-3 px-8 py-4 rounded-lg bg-cyan-400 text-on-accent hover:bg-cyan-500 transition-colors duration-300"
                 >
                   <span className="text-sm tracking-widest font-semibold uppercase">
                     Contactez-nous

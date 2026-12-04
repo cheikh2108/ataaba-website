@@ -138,7 +138,7 @@ export default function ServicesPage() {
                   <Link
                     key={sector.id}
                     href={`/services/${sector.slug}`}
-                    className="group relative overflow-hidden rounded-xl border border-zinc-800/80 bg-zinc-950/40 backdrop-blur-sm hover:border-cyan-500/50 transition-all duration-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-[#09090B]"
+                    className="group relative overflow-hidden rounded-xl border border-zinc-800/80 bg-zinc-950/40 backdrop-blur-sm hover:border-cyan-500/50 transition-all duration-500 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-background"
                   >
                     {/* Gradient on hover */}
                     <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
@@ -204,7 +204,7 @@ export default function ServicesPage() {
               </p>
               <a
                 href="/contact"
-                className="inline-flex items-center gap-3 px-8 py-4 rounded-lg bg-cyan-400 text-[#09090B] hover:bg-cyan-500 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-[#09090B]"
+                className="inline-flex items-center gap-3 px-8 py-4 rounded-lg bg-cyan-400 text-on-accent hover:bg-cyan-500 transition-colors duration-300 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-background"
               >
                 <span className="text-sm tracking-widest font-semibold uppercase">
                   Nous contacter

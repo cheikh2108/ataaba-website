@@ -165,7 +165,7 @@ export default function ContactPage() {
                     <button
                       type="submit"
                       disabled={status === 'sending'}
-                      className="group w-full inline-flex items-center justify-between px-8 py-4 rounded-lg bg-cyan-400 text-[#09090B] hover:bg-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
+                      className="group w-full inline-flex items-center justify-between px-8 py-4 rounded-lg bg-cyan-400 text-on-accent hover:bg-cyan-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300"
                     >
                       <div className="flex items-center gap-3">
                         {status === 'sending' && (

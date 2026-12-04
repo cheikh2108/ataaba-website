@@ -197,7 +197,7 @@ export default function SolutionsJourneys() {
   }, [isMobile])
 
   return (
-    <section className={`relative bg-[#09090B] ${isMobile ? 'mobile' : ''}`}>
+    <section className={`relative bg-background ${isMobile ? 'mobile' : ''}`}>
       {/* Horizontal scroll: mobile = swipe, desktop = GSAP pinned */}
       <div ref={pinRef} className={isMobile ? 'py-8' : 'h-[100svh] overflow-hidden flex items-center'}>
         <div
@@ -245,7 +245,7 @@ export default function SolutionsJourneys() {
                   loading="eager"
                 />
                 {/* Gradient overlay */}
-                <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-[#09090B]/90" />
+                <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-background/90" />
 
                 {/* Index badge */}
                 <span className="absolute top-3 md:top-4 left-4 md:left-6 z-10 text-[0.65rem] md:text-xs tracking-wider text-zinc-300/70 font-mono font-semibold">
@@ -298,7 +298,7 @@ export default function SolutionsJourneys() {
             </h2>
             <a
               href="/contact"
-              className="inline-flex items-center gap-3 px-6 md:px-8 py-3 md:py-4 rounded-lg bg-cyan-400 text-[#09090B] hover:bg-cyan-500 transition-all duration-200 active:scale-[0.97] self-start group"
+              className="inline-flex items-center gap-3 px-6 md:px-8 py-3 md:py-4 rounded-lg bg-cyan-400 text-on-accent hover:bg-cyan-500 transition-all duration-200 active:scale-[0.97] self-start group"
             >
               <span className="text-xs md:text-sm tracking-widest font-semibold uppercase">
                 Discutons de votre projet

@@ -65,7 +65,7 @@ export function FeatureSteps({
 
           <button
             onClick={() => setIsPaused(!isPaused)}
-            className="flex items-center justify-center w-11 h-11 rounded-full border border-zinc-800 bg-zinc-900/50 hover:bg-zinc-800 hover:border-cyan-400/50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-[#09090B]"
+            className="flex items-center justify-center w-11 h-11 rounded-full border border-zinc-800 bg-zinc-900/50 hover:bg-zinc-800 hover:border-cyan-400/50 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-background"
             aria-label={isPaused ? 'Reprendre le défilement automatique' : 'Mettre en pause le défilement automatique'}
           >
             {isPaused ? (
@@ -98,7 +98,7 @@ export function FeatureSteps({
                   className={cn(
                     "flex-shrink-0 w-12 h-12 rounded-lg flex items-center justify-center border-2 transition-all duration-300",
                     index === currentFeature
-                      ? "bg-cyan-400 border-cyan-400 text-[#09090B] scale-110"
+                      ? "bg-cyan-400 border-cyan-400 text-on-accent scale-110"
                       : index < currentFeature
                       ? "bg-zinc-900 border-cyan-400/50 text-cyan-400"
                       : "bg-zinc-900 border-zinc-800 text-zinc-500"
@@ -153,7 +153,7 @@ export function FeatureSteps({
                         height={600}
                         priority={index === 0}
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-[#09090B]/20 to-transparent" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-background via-background/20 to-transparent" />
 
                       {/* Floating badge */}
                       <motion.div

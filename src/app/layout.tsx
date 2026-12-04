@@ -80,12 +80,18 @@ export default function RootLayout({
   children: React.ReactNode
 }) {
   return (
-    <html lang="fr" className={`${inter.variable} ${jetbrainsMono.variable}`}>
+    <html lang="fr" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {/* Applique le thème choisi (clair/sombre) avant l'affichage pour éviter un flash */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: "try{if(localStorage.getItem('ataaba-theme')==='light')document.documentElement.classList.add('light')}catch(e){}",
+          }}
+        />
       </head>
-      <body className="bg-[#09090B] text-zinc-400 selection:bg-cyan-400/30 selection:text-white min-h-[150vh] w-full overflow-x-hidden relative antialiased font-thin">
+      <body className="bg-background text-zinc-400 selection:bg-cyan-400/30 selection:text-white min-h-[150vh] w-full overflow-x-hidden relative antialiased font-thin">
         {children}
       </body>
     </html>

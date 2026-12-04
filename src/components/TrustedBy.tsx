@@ -121,7 +121,7 @@ export default function TrustedBy() {
         <div className="gsap-fade-up flex justify-center mt-12">
           <a
             href="/contact"
-            className="group inline-flex items-center gap-3 px-8 py-4 rounded-lg bg-cyan-400 text-[#09090B] hover:bg-cyan-500 transition-all duration-200 active:scale-[0.97]"
+            className="group inline-flex items-center gap-3 px-8 py-4 rounded-lg bg-cyan-400 text-on-accent hover:bg-cyan-500 transition-all duration-200 active:scale-[0.97]"
           >
             <span className="text-xs tracking-widest font-semibold uppercase">
               Rejoignez nos clients

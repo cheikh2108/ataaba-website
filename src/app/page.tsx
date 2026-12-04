@@ -29,7 +29,7 @@ export default function Home() {
       {/* Skip Navigation - WCAG A requirement */}
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-6 focus:py-3 focus:bg-cyan-400 focus:text-[#09090B] focus:font-semibold focus:rounded-lg focus:shadow-lg"
+        className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-[100] focus:px-6 focus:py-3 focus:bg-cyan-400 focus:text-on-accent focus:font-semibold focus:rounded-lg focus:shadow-lg"
       >
         Aller au contenu principal
       </a>

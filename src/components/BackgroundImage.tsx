@@ -19,7 +19,7 @@ export default function BackgroundImage() {
         preserveAspectRatio="none"
         viewBox="0 0 100 100"
       >
-        <path className="gsap-curve" d="M0,0 L0,100 L55,100 Q75,50 55,0 Z" fill="#09090B" />
+        <path className="gsap-curve fill-background" d="M0,0 L0,100 L55,100 Q75,50 55,0 Z" />
       </svg>
     </div>
   )

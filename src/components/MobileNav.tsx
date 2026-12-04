@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react'
 import Image from 'next/image'
+import ThemeToggle from './ThemeToggle'
 import IconifyIcon from './IconifyIcon'
 
 export default function MobileNav() {
@@ -30,7 +31,7 @@ export default function MobileNav() {
   return (
     <>
       {/* Mobile Header - visible only on mobile */}
-      <header className="md:hidden fixed top-0 left-0 right-0 z-40 bg-[#09090B]/90 backdrop-blur-md border-b border-zinc-900">
+      <header className="md:hidden fixed top-0 left-0 right-0 z-40 bg-background/90 backdrop-blur-md border-b border-zinc-900">
         <div className="flex items-center justify-between px-4 py-3">
           {/* Logo */}
           <a href="/" className="relative w-32 h-10">
@@ -38,11 +39,20 @@ export default function MobileNav() {
               src="/logo-full.png"
               alt="ATAABA"
               fill
-              className="object-contain object-left"
+              className="object-contain object-left theme-dark-only"
+              sizes="128px"
+            />
+            <Image
+              src="/logo-full-dark.png"
+              alt="ATAABA"
+              fill
+              className="object-contain object-left theme-light-only"
               sizes="128px"
             />
           </a>
 
+          <div className="flex items-center gap-2">
+          <ThemeToggle className="rounded-lg" />
           {/* Burger button */}
           <button
             onClick={() => setIsOpen(!isOpen)}
@@ -55,6 +65,7 @@ export default function MobileNav() {
               className="text-2xl text-zinc-100"
             />
           </button>
+          </div>
         </div>
       </header>
 
@@ -69,7 +80,7 @@ export default function MobileNav() {
 
       {/* Mobile drawer menu */}
       <nav
-        className={`md:hidden fixed top-0 right-0 bottom-0 z-50 w-72 bg-[#09090B] border-l border-zinc-800 shadow-2xl transition-transform duration-300 ease-out ${
+        className={`md:hidden fixed top-0 right-0 bottom-0 z-50 w-72 bg-background border-l border-zinc-800 shadow-2xl transition-transform duration-300 ease-out ${
           isOpen ? 'translate-x-0' : 'translate-x-full'
         }`}
         aria-label="Navigation mobile"

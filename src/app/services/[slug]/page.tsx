@@ -114,7 +114,7 @@ export default async function SectorDetailPage({
               <div className="flex flex-wrap items-center justify-center gap-4">
                 <a
                   href="/contact"
-                  className="inline-flex items-center gap-3 px-8 py-4 rounded-lg bg-cyan-400 text-[#09090B] hover:bg-cyan-500 transition-colors duration-300"
+                  className="inline-flex items-center gap-3 px-8 py-4 rounded-lg bg-cyan-400 text-on-accent hover:bg-cyan-500 transition-colors duration-300"
                 >
                   <span className="text-sm tracking-widest font-semibold uppercase">
                     Demander une démo

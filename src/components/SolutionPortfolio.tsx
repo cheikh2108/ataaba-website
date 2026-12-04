@@ -40,7 +40,7 @@ export default function SolutionPortfolio({ solutions, sectorName }: SolutionPor
                 priority
               />
               {/* Overlay gradient on hover */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#09090B]/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+              <div className="absolute inset-0 bg-gradient-to-t from-background/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
             </>
           ) : (
             <div className="absolute inset-0 flex items-center justify-center">
@@ -150,7 +150,7 @@ export default function SolutionPortfolio({ solutions, sectorName }: SolutionPor
               href={currentSolution.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-3 px-6 py-3.5 rounded-lg bg-cyan-400 text-[#09090B] hover:bg-cyan-500 transition-colors duration-300 group w-fit"
+              className="inline-flex items-center gap-3 px-6 py-3.5 rounded-lg bg-cyan-400 text-on-accent hover:bg-cyan-500 transition-colors duration-300 group w-fit"
             >
               <span className="text-sm tracking-widest font-semibold uppercase">
                 Visiter le site

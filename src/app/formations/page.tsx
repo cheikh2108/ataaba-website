@@ -48,7 +48,7 @@ export default function FormationsPage() {
 
               <a
                 href="#inscription"
-                className="inline-flex items-center gap-3 px-8 py-4 rounded-lg bg-cyan-400 text-[#09090B] hover:bg-cyan-500 transition-all duration-300"
+                className="inline-flex items-center gap-3 px-8 py-4 rounded-lg bg-cyan-400 text-on-accent hover:bg-cyan-500 transition-all duration-300"
               >
                 <span className="text-sm tracking-widest font-semibold uppercase">S&apos;inscrire maintenant</span>
                 <IconifyIcon icon="solar:arrow-down-linear" className="text-lg" />

@@ -41,7 +41,7 @@ export default function FinalCTA() {
               {/* Primary CTA */}
               <a
                 href="/contact"
-                className="group flex items-center justify-between gap-4 px-8 py-5 rounded-lg bg-cyan-400 text-[#09090B] hover:bg-cyan-500 transition-all duration-300 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-[#09090B]"
+                className="group flex items-center justify-between gap-4 px-8 py-5 rounded-lg bg-cyan-400 text-on-accent hover:bg-cyan-500 transition-all duration-300 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-background"
               >
                 <div className="flex-1">
                   <div className="text-xs tracking-widest font-semibold uppercase mb-1">
@@ -53,14 +53,14 @@ export default function FinalCTA() {
                 </div>
                 <IconifyIcon
                   icon="solar:arrow-right-linear"
-                  className="text-[#09090B] text-2xl group-hover:translate-x-1 transition-transform duration-200"
+                  className="text-on-accent text-2xl group-hover:translate-x-1 transition-transform duration-200"
                 />
               </a>
 
               {/* Secondary CTA */}
               <a
                 href="/services"
-                className="group flex items-center justify-between gap-4 px-8 py-6 rounded-lg border border-zinc-800 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 hover:bg-zinc-900 hover:border-cyan-400/30 transition-all duration-300 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-[#09090B]"
+                className="group flex items-center justify-between gap-4 px-8 py-6 rounded-lg border border-zinc-800 bg-zinc-950/50 backdrop-blur-sm text-zinc-100 hover:bg-zinc-900 hover:border-cyan-400/30 transition-all duration-300 active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-background"
               >
                 <div className="flex-1">
                   <div className="text-xs tracking-widest font-light uppercase mb-1">

@@ -145,7 +145,7 @@ export default function ExperienceSection() {
                   sizes="(max-width: 1024px) 100vw, 50vw"
                   priority={index === 0}
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-transparent to-transparent opacity-60" />
+                <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-60" />
 
                 {/* Bottom caption */}
                 <div className="absolute left-6 bottom-5 z-10">
@@ -191,7 +191,7 @@ export default function ExperienceSection() {
                     className="object-cover"
                     sizes="100vw"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-transparent to-transparent opacity-60" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-60" />
                   <div className="absolute left-4 bottom-4 z-10">
                     <span className="text-xs uppercase tracking-[0.18em] text-cyan-400 font-mono font-semibold">
                       {step.number} — {step.title}

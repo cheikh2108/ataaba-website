@@ -65,11 +65,11 @@ export default function RessourcesPage() {
                         sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                       />
                       {/* Overlay gradient */}
-                      <div className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-transparent to-transparent opacity-60" />
+                      <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-60" />
 
                       {/* Category badge */}
                       <div className="absolute top-4 left-4 px-3 py-1.5 rounded-full bg-cyan-400/90 backdrop-blur-sm">
-                        <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-[#09090B]">
+                        <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-on-accent">
                           {article.category}
                         </span>
                       </div>
@@ -145,7 +145,7 @@ export default function RessourcesPage() {
                 />
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-cyan-400 text-[#09090B] hover:bg-cyan-500 transition-colors duration-300 font-semibold text-sm uppercase tracking-wider"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-lg bg-cyan-400 text-on-accent hover:bg-cyan-500 transition-colors duration-300 font-semibold text-sm uppercase tracking-wider"
                 >
                   S'abonner
                   <IconifyIcon icon="solar:arrow-right-linear" className="text-lg" />

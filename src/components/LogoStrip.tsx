@@ -11,15 +11,15 @@ export default function LogoStrip() {
         </p>
 
         <div className="logo-strip relative overflow-hidden border border-zinc-900/80 bg-zinc-950/20 backdrop-blur-sm rounded-xl">
-          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-[#09090B] to-transparent"></div>
-          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-[#09090B] to-transparent"></div>
+          <div className="pointer-events-none absolute inset-y-0 left-0 z-10 w-16 bg-gradient-to-r from-background to-transparent"></div>
+          <div className="pointer-events-none absolute inset-y-0 right-0 z-10 w-16 bg-gradient-to-l from-background to-transparent"></div>
 
           <div className="flex">
             <div className="logo-marquee-track flex items-center gap-3 py-4 px-3">
               {companies.map((company, index) => (
                 <div
                   key={`first-${index}`}
-                  className="logo-card relative overflow-hidden flex items-center justify-center w-60 px-5 py-5 rounded-lg border border-zinc-800/80 bg-[#030303]/70 text-zinc-400 flex-shrink-0"
+                  className="logo-card relative overflow-hidden flex items-center justify-center w-60 px-5 py-5 rounded-lg border border-zinc-800/80 bg-background/70 text-zinc-400 flex-shrink-0"
                 >
                   <span className="text-[0.65rem] tracking-wider uppercase font-light text-zinc-300 text-center">
                     {company}
@@ -32,7 +32,7 @@ export default function LogoStrip() {
               {companies.map((company, index) => (
                 <div
                   key={`second-${index}`}
-                  className="logo-card relative overflow-hidden flex items-center justify-center w-60 px-5 py-5 rounded-lg border border-zinc-800/80 bg-[#030303]/70 text-zinc-400 flex-shrink-0"
+                  className="logo-card relative overflow-hidden flex items-center justify-center w-60 px-5 py-5 rounded-lg border border-zinc-800/80 bg-background/70 text-zinc-400 flex-shrink-0"
                   aria-hidden="true"
                 >
                   <span className="text-[0.65rem] tracking-wider uppercase font-light text-zinc-300 text-center">

@@ -73,7 +73,7 @@ export default function LoaderCounter() {
   return (
     <div
       ref={loaderRef}
-      className="fixed inset-0 z-[99] bg-[#09090B] text-zinc-100 flex flex-col justify-end"
+      className="fixed inset-0 z-[99] bg-background text-zinc-100 flex flex-col justify-end"
       style={{ display: isLoaded ? 'none' : 'flex' }}
     >
       <div className="px-4 sm:px-6 md:px-12 pb-8 md:pb-14 flex items-center justify-between border-t border-cyan-400/20 pt-5 md:pt-6 mx-4 sm:mx-6 md:mx-12 gap-4">

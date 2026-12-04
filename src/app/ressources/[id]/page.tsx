@@ -135,7 +135,7 @@ export default async function ArticleDetailPage({
                 </p>
                 <Link
                   href="/contact"
-                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-cyan-400 text-[#09090B] hover:bg-cyan-500 transition-colors duration-300 font-semibold text-sm uppercase tracking-wider"
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-lg bg-cyan-400 text-on-accent hover:bg-cyan-500 transition-colors duration-300 font-semibold text-sm uppercase tracking-wider"
                 >
                   Contactez-nous
                   <IconifyIcon icon="solar:arrow-right-linear" className="text-lg" />
@@ -174,7 +174,7 @@ export default async function ArticleDetailPage({
                           className="object-cover group-hover:scale-105 transition-transform duration-700"
                           sizes="(max-width: 768px) 100vw, 33vw"
                         />
-                        <div className="absolute inset-0 bg-gradient-to-t from-[#09090B] via-transparent to-transparent opacity-60" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-background via-transparent to-transparent opacity-60" />
                       </div>
 
                       <div className="relative z-10 p-6">

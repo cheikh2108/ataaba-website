@@ -59,7 +59,7 @@ export default function Hero() {
         {/* Primary CTA */}
         <a
           href="/services"
-          className="group inline-flex items-center gap-3 px-6 py-3.5 rounded-lg bg-cyan-400 text-[#09090B] hover:bg-cyan-500 transition-all duration-200 active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-[#09090B]"
+          className="group inline-flex items-center gap-3 px-6 py-3.5 rounded-lg bg-cyan-400 text-on-accent hover:bg-cyan-500 transition-all duration-200 active:scale-[0.97] focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-background"
         >
           <span className="text-xs tracking-widest font-semibold uppercase">
             Découvrir nos services
@@ -73,7 +73,7 @@ export default function Hero() {
         {/* Secondary CTA */}
         <a
           href="/contact"
-          className="group inline-flex items-center gap-3 px-6 py-3.5 rounded-lg border border-zinc-800 bg-zinc-950/50 text-zinc-100 hover:bg-zinc-900 hover:border-cyan-400/30 transition-all duration-200 active:scale-[0.97] backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-[#09090B]"
+          className="group inline-flex items-center gap-3 px-6 py-3.5 rounded-lg border border-zinc-800 bg-zinc-950/50 text-zinc-100 hover:bg-zinc-900 hover:border-cyan-400/30 transition-all duration-200 active:scale-[0.97] backdrop-blur-sm focus:outline-none focus:ring-2 focus:ring-cyan-400 focus:ring-offset-2 focus:ring-offset-background"
         >
           <span className="text-xs tracking-widest font-light uppercase">
             Nous contacter
