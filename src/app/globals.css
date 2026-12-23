@@ -57,6 +57,20 @@ html.light .theme-dark-only { display: none !important; }
 html.light .hero-curve-shadow { filter: drop-shadow(24px 0 32px rgba(15, 23, 42, 0.14)); }
 html.light .hero-bg-img { opacity: 0.2; mix-blend-mode: multiply; }
 
+/* Espace admin : pastilles de statut des inscrits (lisibles en clair et en sombre) */
+.admin-status {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2371717a' stroke-width='1.5' fill='none'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.6rem center;
+  background-size: 10px;
+}
+.admin-status--nouveau { color: rgb(var(--cyan-400)); border-color: rgb(var(--cyan-400) / 0.5); background-color: rgb(var(--cyan-400) / 0.1); }
+.admin-status--contacte { color: #fcd34d; border-color: rgb(245 158 11 / 0.5); background-color: rgb(245 158 11 / 0.12); }
+.admin-status--paye { color: #6ee7b7; border-color: rgb(16 185 129 / 0.5); background-color: rgb(16 185 129 / 0.12); }
+.admin-status--annule { color: rgb(var(--zinc-500)); border-color: rgb(var(--zinc-700)); background-color: rgb(var(--zinc-900)); }
+html.light .admin-status--contacte { color: #b45309; }
+html.light .admin-status--paye { color: #047857; }
+
 /* Transition douce lors du changement de thème */
 html.theme-switching,
 html.theme-switching * {

@@ -3,8 +3,18 @@ import type { RowDataPacket, ResultSetHeader } from 'mysql2/promise'
 import { getPool } from './db'
 import { doublePartners, getFormationBySlug, PROFILS } from '@/data/formations'
 
+export const STATUTS = ['nouveau', 'contacte', 'paye', 'annule'] as const
+export type Statut = (typeof STATUTS)[number]
+export const STATUT_LABELS: Record<Statut, string> = {
+  nouveau: 'Nouveau',
+  contacte: 'Contacté',
+  paye: 'Payé',
+  annule: 'Annulé',
+}
+
 export interface Inscription {
   id: number
+  statut: Statut
   createdAt: Date
   nom: string
   prenoms: string
@@ -50,11 +60,22 @@ function ensureTable() {
         formation2_titre VARCHAR(200) NULL,
         session VARCHAR(30) NOT NULL,
         profil VARCHAR(80) NULL,
+        statut ENUM('nouveau','contacte','paye','annule') NOT NULL DEFAULT 'nouveau',
         INDEX idx_formation (formation),
         INDEX idx_created (created_at)
       ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci`
     )
-    .then(() => undefined)
+    .then(async () => {
+      // Base créée avant l'ajout du suivi : on ajoute la colonne « statut » si elle manque.
+      const [cols] = await getPool().query<RowDataPacket[]>(
+        `SELECT COLUMN_NAME FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'inscriptions' AND COLUMN_NAME = 'statut'`
+      )
+      if (!cols.length) {
+        await getPool().query(
+          `ALTER TABLE inscriptions ADD COLUMN statut ENUM('nouveau','contacte','paye','annule') NOT NULL DEFAULT 'nouveau'`
+        )
+      }
+    })
     .catch((err) => {
       tableReady = null
       throw err
@@ -151,6 +172,7 @@ export async function listInscriptions(filter?: { formation?: string }): Promise
   )
   return rows.map((r) => ({
     id: r.id,
+    statut: (STATUTS as readonly string[]).includes(r.statut) ? (r.statut as Statut) : 'nouveau',
     createdAt: new Date(r.created_at),
     nom: r.nom,
     prenoms: r.prenoms,
@@ -165,6 +187,53 @@ export async function listInscriptions(filter?: { formation?: string }): Promise
     profil: r.profil,
   }))
 }
+
+export async function setStatut(id: number, statut: Statut) {
+  if (!STATUTS.includes(statut)) return
+  await ensureTable()
+  await getPool().execute('UPDATE inscriptions SET statut = ? WHERE id = ?', [statut, id])
+}
+
+/** Recherche et filtres de l'espace admin (appliqués aussi à l'export Excel). */
+export interface AdminFilter {
+  formation?: string
+  formule?: 'simple' | 'double'
+  statut?: Statut
+  q?: string
+}
+
+export function parseAdminFilter(params: Record<string, string | string[] | undefined>, validSlugs: string[]): AdminFilter {
+  const one = (k: string) => (Array.isArray(params[k]) ? params[k]![0] : (params[k] as string | undefined))
+  const formation = one('formation')
+  const formule = one('formule')
+  const statut = one('statut')
+  const q = one('q')?.trim().slice(0, 80)
+  return {
+    formation: formation && validSlugs.includes(formation) ? formation : undefined,
+    formule: formule === 'simple' || formule === 'double' ? formule : undefined,
+    statut: statut && (STATUTS as readonly string[]).includes(statut) ? (statut as Statut) : undefined,
+    q: q || undefined,
+  }
+}
+
+const fold = (v: string) => v.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
+export function applyAdminFilter(rows: Inscription[], f: AdminFilter) {
+  const q = f.q ? fold(f.q) : ''
+  const qDigits = f.q ? f.q.replace(/\D/g, '') : ''
+  return rows.filter((r) => {
+    if (f.formation && r.formation !== f.formation && r.formation2 !== f.formation) return false
+    if (f.formule && r.formule !== f.formule) return false
+    if (f.statut && r.statut !== f.statut) return false
+    if (q) {
+      const text = fold(`${r.nom} ${r.prenoms} ${r.email ?? ''}`)
+      const phoneHit = qDigits.length >= 3 && r.telephone.replace(/\D/g, '').includes(qDigits)
+      if (!text.includes(q) && !phoneHit) return false
+    }
+    return true
+  })
+}
+
 
 export async function deleteInscription(id: number) {
   await ensureTable()
