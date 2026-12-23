@@ -335,6 +335,14 @@ export const getSolutionById = (solutionId: string) => {
   return null
 }
 
+export const findSolution = (solutionId: string) => getSolutionById(solutionId)?.solution
+
+/** Toutes les solutions, prêtes d'abord (pour le formulaire de demande de démo). */
+export const allSolutions = () =>
+  sectors
+    .flatMap((sector) => sector.solutions.map((solution) => ({ ...solution, sectorName: sector.name, sectorSlug: sector.slug })))
+    .sort((a, b) => (a.status === b.status ? 0 : a.status === 'ready' ? -1 : 1))
+
 export const getStats = () => {
   const totalSolutions = sectors.reduce((acc, s) => acc + s.solutions.length, 0)
   const readySolutions = sectors.reduce((acc, s) =>

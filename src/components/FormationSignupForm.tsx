@@ -4,13 +4,14 @@ import { useMemo, useState } from 'react'
 import IconifyIcon from './IconifyIcon'
 import {
   doublePartners,
+  findFormation,
   formatFcfa,
-  formations,
-  getFormationBySlug,
+  isOpen,
   PROFILS,
-  sessions,
   whatsappSignupUrl,
   WHATSAPP_DISPLAY,
+  type Formation,
+  type FormationSession,
 } from '@/data/formations'
 
 const field =
@@ -23,9 +24,21 @@ type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'saved'; duplicat
  * Inscription aux formations : la demande est enregistrée sur le site (liste des inscrits
  * dans l'espace admin), puis la personne peut confirmer sur WhatsApp (78 751 72 72).
  */
-export default function FormationSignupForm({ defaultSlug = '' }: { defaultSlug?: string }) {
+export default function FormationSignupForm({
+  defaultSlug = '',
+  formations: catalogue,
+  sessions,
+}: {
+  defaultSlug?: string
+  /** Formations visibles sur le site (catalogue géré depuis l'admin) */
+  formations: Formation[]
+  sessions: FormationSession[]
+}) {
+  // Seules les formations aux inscriptions ouvertes sont proposées.
+  const formations = useMemo(() => catalogue.filter(isOpen), [catalogue])
+  const getFormationBySlug = (slug: string) => findFormation(formations, slug)
   const [form, setForm] = useState({
-    formation: defaultSlug,
+    formation: findFormation(formations, defaultSlug) ? defaultSlug : '',
     formule: 'simple' as 'simple' | 'double',
     formation2: '',
     nom: '',
@@ -38,7 +51,7 @@ export default function FormationSignupForm({ defaultSlug = '' }: { defaultSlug?
   const [status, setStatus] = useState<Status>({ kind: 'idle' })
 
   const selected = getFormationBySlug(form.formation)
-  const partners = useMemo(() => (selected ? doublePartners(selected) : []), [selected])
+  const partners = useMemo(() => (selected ? doublePartners(selected, formations) : []), [selected, formations])
   const isDouble = form.formule === 'double' && partners.length > 0
   const second = isDouble ? getFormationBySlug(form.formation2) : undefined
 
@@ -132,7 +145,7 @@ export default function FormationSignupForm({ defaultSlug = '' }: { defaultSlug?
         </label>
         <select id="formation" name="formation" required value={form.formation} onChange={set} className={field}>
           <option value="">Sélectionnez une formation</option>
-          {sessions.map((s) => (
+          {sessions.filter((s) => formations.some((f) => f.session === s.id)).map((s) => (
             <optgroup key={s.id} label={s.title} className="bg-zinc-950">
               {formations
                 .filter((f) => f.session === s.id)

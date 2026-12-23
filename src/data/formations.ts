@@ -1,6 +1,6 @@
 // Sessions de formation ATAABA Academy — reprises des affiches officielles.
-// Pour ajouter une session : copier un bloc, changer le slug (utilisé dans le lien
-// d'inscription /formations/<slug>) et déposer l'affiche dans public/formations/.
+// Les formations se gèrent désormais depuis l'espace admin (/admin/formations) : ces valeurs
+// remplissent la base au premier lancement et servent de secours si la base est injoignable.
 
 export interface Trainer {
   name: string
@@ -12,12 +12,23 @@ export interface ProgrammeModule {
   items: string[]
 }
 
+/** ouverte : visible et inscriptions possibles · fermee : visible, inscriptions closes · masquee : invisible sur le site */
+export const FORMATION_STATUTS = ['ouverte', 'fermee', 'masquee'] as const
+export type FormationStatut = (typeof FORMATION_STATUTS)[number]
+export const FORMATION_STATUT_LABELS: Record<FormationStatut, string> = {
+  ouverte: 'Inscriptions ouvertes',
+  fermee: 'Inscriptions closes',
+  masquee: 'Masquée du site',
+}
+
 export interface Formation {
   slug: string
   title: string
-  category: 'Communication' | 'Marketing' | 'Juridique' | 'Management' | 'Digital' | 'Data & Projets'
+  category: string
   /** Session à laquelle appartient la formation (sert à grouper la page Formations) */
   session: SessionId
+  /** Ouverte par défaut */
+  statut?: FormationStatut
   tagline: string
   /** Date de démarrage au format AAAA-MM-JJ, ou null si « inscriptions ouvertes » sans date fixée */
   startDate: string | null
@@ -39,14 +50,27 @@ export interface Formation {
   icon: string
 }
 
-export type SessionId = 'janvier-2027' | 'decembre-2026'
+export type SessionId = string
 
-export const sessions: { id: SessionId; title: string; subtitle: string }[] = [
+export interface FormationSession {
+  id: SessionId
+  title: string
+  subtitle: string
+  /** Affiche générale de la session (facultative) */
+  poster?: string
+  /** Session cachée du site */
+  masquee?: boolean
+}
+
+// Valeurs de départ : elles remplissent la base au premier lancement, ensuite tout se gère
+// depuis l'espace admin (/admin/formations). Sans base de données, le site les utilise telles quelles.
+export const defaultSessions: FormationSession[] = [
   {
     id: 'janvier-2027',
     title: 'Rentrée professionnelle — janvier 2027',
     subtitle:
       "3 programmes d'excellence de 3 mois, en présentiel à Rufisque et en ligne. Programme simple ou double programme, attestation de réussite et anglais professionnel offert.",
+    poster: '/formations/rentree-janvier-2027.jpg',
   },
   {
     id: 'decembre-2026',
@@ -72,7 +96,7 @@ const HYBRIDE = 'Hybride — présentiel et en ligne'
 const RUFISQUE = 'Rufisque, Sénégal'
 const DOUBLE = { registrationFee: 45000, monthlyFee: 45000 }
 
-export const formations: Formation[] = [
+export const defaultFormations: Formation[] = [
   // ── Rentrée professionnelle — janvier 2027 ──────────────────────────────
   {
     slug: 'business-management',
@@ -339,14 +363,34 @@ export const formations: Formation[] = [
   },
 ]
 
-/** Programmes pouvant être combinés dans un « double programme » (même session, avec offre double). */
-export function doublePartners(f: Formation) {
-  return f.doubleOffer ? formations.filter((x) => x.session === f.session && x.slug !== f.slug && x.doubleOffer) : []
+export const isOpen = (f: Formation) => (f.statut ?? 'ouverte') === 'ouverte'
+
+/** Programmes pouvant être combinés dans un « double programme » (même session, avec offre double, inscriptions ouvertes). */
+export function doublePartners(f: Formation, list: Formation[]) {
+  return f.doubleOffer ? list.filter((x) => x.session === f.session && x.slug !== f.slug && x.doubleOffer && isOpen(x)) : []
 }
 
-export function getFormationBySlug(slug: string) {
-  return formations.find((f) => f.slug === slug)
+export function findFormation(list: Formation[], slug: string) {
+  return list.find((f) => f.slug === slug)
 }
+
+/** Icônes proposées dans l'admin pour une formation. */
+export const FORMATION_ICONS: [icon: string, label: string][] = [
+  ['solar:case-minimalistic-linear', 'Mallette'],
+  ['solar:laptop-minimalistic-linear', 'Ordinateur'],
+  ['solar:chart-square-linear', 'Graphique'],
+  ['solar:graph-up-linear', 'Croissance'],
+  ['solar:chat-round-dots-linear', 'Communication'],
+  ['solar:case-round-linear', 'Juridique'],
+  ['solar:documents-linear', 'Documents'],
+  ['solar:microphone-3-linear', 'Micro'],
+  ['solar:shield-check-linear', 'Conformité'],
+  ['solar:book-2-linear', 'Livre'],
+  ['solar:pen-new-square-linear', 'Rédaction'],
+  ['solar:users-group-rounded-linear', 'Équipe'],
+  ['solar:calculator-linear', 'Finance'],
+  ['solar:global-linear', 'Langues'],
+]
 
 export function formatFcfa(amount: number) {
   return `${amount.toLocaleString('fr-FR').replace(/ | /g, ' ')} FCFA`

@@ -9,7 +9,8 @@ import ScrollProgress from '@/components/ScrollProgress'
 import DecorativeLines from '@/components/DecorativeLines'
 import FormationSignupForm from '@/components/FormationSignupForm'
 import Image from 'next/image'
-import { formations, formatFcfa, formatStartDate, sessions, type Formation } from '@/data/formations'
+import { formatFcfa, formatStartDate, isOpen, type Formation } from '@/data/formations'
+import { loadPublicCatalogue } from '@/lib/catalogue'
 
 export const metadata: Metadata = {
   title: 'Formations professionnelles | ATAABA Academy',
@@ -17,7 +18,14 @@ export const metadata: Metadata = {
     "Marketing digital, communication d'entreprise, art oratoire, droit des affaires, conformité réglementaire : inscrivez-vous en ligne aux formations ATAABA Academy.",
 }
 
-export default function FormationsPage() {
+// Le catalogue se modifie depuis l'espace admin : la page est générée à chaque visite.
+export const dynamic = 'force-dynamic'
+
+export default async function FormationsPage() {
+  const { sessions, formations } = await loadPublicCatalogue()
+  const first = sessions[0]
+  const firstTitles = first ? formations.filter((f) => f.session === first.id).map((f) => f.title) : []
+  const joinTitles = (t: string[]) => (t.length > 1 ? `${t.slice(0, -1).join(', ')} et ${t[t.length - 1]}` : t[0] ?? '')
   return (
     <>
       <GrainOverlay />
@@ -43,8 +51,9 @@ export default function FormationsPage() {
               </h1>
 
               <p className="text-base md:text-lg text-zinc-400 leading-relaxed max-w-3xl font-thin mb-10">
-                Rentrée professionnelle de janvier 2027 : Business Management, Digital Business et Data &amp; Project
-                Management. Inscriptions ouvertes, places limitées, anglais professionnel offert.
+                {first
+                  ? `${first.title} : ${joinTitles(firstTitles)}. Inscriptions ouvertes, places limitées.`
+                  : 'Nos prochaines sessions de formation seront bientôt annoncées.'}
               </p>
 
               <a
@@ -61,10 +70,13 @@ export default function FormationsPage() {
           {sessions.map((session, si) => {
             const list = formations.filter((f) => f.session === session.id)
             if (!list.length) return null
+            // Tarifs simple / double affichés en tête de session quand la session propose le double programme.
+            const pricing = list.find((f) => f.doubleOffer)
+            const showAside = si === 0 && Boolean(session.poster)
             return (
               <section key={session.id} id={session.id} className="relative px-4 sm:px-6 md:pl-32 lg:pl-48 md:pr-6 lg:pr-12 pb-20 scroll-mt-24">
                 <div className="max-w-7xl">
-                  <div className={`mb-10 grid gap-8 ${si === 0 ? 'lg:grid-cols-[1fr_17rem] lg:items-end' : ''}`}>
+                  <div className={`mb-10 grid gap-8 ${showAside ? 'lg:grid-cols-[1fr_17rem] lg:items-end' : ''}`}>
                     <div>
                       <div className="flex items-center gap-3 mb-4">
                         <span className="text-xs tracking-widest text-cyan-400 uppercase font-light">
@@ -74,24 +86,24 @@ export default function FormationsPage() {
                       </div>
                       <h2 className="text-2xl md:text-4xl font-light text-zinc-100 tracking-tight mb-3">{session.title}</h2>
                       <p className="text-sm md:text-base text-zinc-400 font-thin max-w-3xl leading-relaxed">{session.subtitle}</p>
-                      {si === 0 && (
+                      {pricing?.doubleOffer && (
                         <div className="mt-6 grid max-w-xl grid-cols-1 sm:grid-cols-2 gap-3">
                           <div className="rounded-xl border border-zinc-800/80 bg-zinc-950/40 p-4">
                             <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 mb-1">Programme simple</div>
-                            <div className="text-sm text-zinc-100 font-light">Inscription {formatFcfa(35000)} · {formatFcfa(25000)} / mois</div>
+                            <div className="text-sm text-zinc-100 font-light">Inscription {formatFcfa(pricing.registrationFee)} · {formatFcfa(pricing.monthlyFee)} / mois</div>
                           </div>
                           <div className="rounded-xl border border-cyan-400/30 bg-cyan-400/5 p-4">
                             <div className="text-[10px] font-mono uppercase tracking-wider text-cyan-400 mb-1">Double programme</div>
-                            <div className="text-sm text-zinc-100 font-light">Inscription {formatFcfa(45000)} · {formatFcfa(45000)} / mois</div>
+                            <div className="text-sm text-zinc-100 font-light">Inscription {formatFcfa(pricing.doubleOffer.registrationFee)} · {formatFcfa(pricing.doubleOffer.monthlyFee)} / mois</div>
                           </div>
                         </div>
                       )}
                     </div>
-                    {si === 0 && (
+                    {showAside && session.poster && (
                       <div className="hidden lg:block overflow-hidden rounded-xl border border-zinc-800/80">
                         <Image
-                          src="/formations/rentree-janvier-2027.jpg"
-                          alt="Affiche — Rentrée professionnelle de janvier 2027"
+                          src={session.poster}
+                          alt={`Affiche — ${session.title}`}
                           width={1080}
                           height={1350}
                           className="w-full h-auto"
@@ -117,6 +129,11 @@ export default function FormationsPage() {
                             <div className="text-right">
                               <div className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider">Démarrage</div>
                               <div className="text-sm text-cyan-400 font-light">{formatStartDate(formation.startDate)}</div>
+                              {!isOpen(formation) && (
+                                <div className="mt-2 inline-block rounded-full border border-amber-500/40 px-2.5 py-0.5 text-[10px] font-mono uppercase tracking-wider text-amber-500">
+                                  Inscriptions closes
+                                </div>
+                              )}
                             </div>
                           </div>
 
@@ -187,7 +204,7 @@ export default function FormationsPage() {
                   <p className="text-sm text-zinc-500 font-thin mb-8">
                     Choisissez votre formation et laissez vos coordonnées : la demande part directement sur notre WhatsApp.
                   </p>
-                  <FormationSignupForm />
+                  <FormationSignupForm formations={formations} sessions={sessions} />
                 </div>
 
                 <div className="p-6 sm:p-10 rounded-xl border border-zinc-800/80 bg-zinc-950/40 backdrop-blur-sm flex flex-col justify-center">

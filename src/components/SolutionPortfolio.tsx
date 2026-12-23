@@ -145,6 +145,7 @@ export default function SolutionPortfolio({ solutions, sectorName }: SolutionPor
           )}
 
           {/* CTA */}
+          <div className="flex flex-wrap items-center gap-3">
           {currentSolution.url ? (
             <a
               href={currentSolution.url}
@@ -168,6 +169,16 @@ export default function SolutionPortfolio({ solutions, sectorName }: SolutionPor
               </span>
             </div>
           )}
+            <a
+              href={`/demo?solution=${currentSolution.id}`}
+              className="inline-flex items-center gap-3 px-6 py-3.5 rounded-lg border border-zinc-800 text-zinc-100 hover:border-cyan-400/50 hover:text-cyan-400 transition-colors duration-300 w-fit"
+            >
+              <IconifyIcon icon="solar:monitor-smartphone-linear" className="text-lg" />
+              <span className="text-sm tracking-widest font-semibold uppercase">
+                {currentSolution.status === 'ready' ? 'Demander une démo' : 'Être informé'}
+              </span>
+            </a>
+          </div>
 
           {/* Navigation counter (mobile) */}
           {solutions.length > 1 && (

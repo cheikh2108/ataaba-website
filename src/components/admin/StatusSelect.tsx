@@ -10,12 +10,15 @@ export default function StatusSelect({
   options,
   action,
   name,
+  tone,
 }: {
-  id: number
+  id: number | string
   value: string
   options: { value: string; label: string }[]
   action: (formData: FormData) => void
   name: string
+  /** Couleur par valeur : nouveau (cyan), contacte (ambre), paye (vert), annule (gris). Par défaut : la valeur elle-même. */
+  tone?: Record<string, 'nouveau' | 'contacte' | 'paye' | 'annule'>
 }) {
   const formRef = useRef<HTMLFormElement>(null)
   const [current, setCurrent] = useState(value)
@@ -33,7 +36,7 @@ export default function StatusSelect({
           setCurrent(e.target.value)
           formRef.current?.requestSubmit()
         }}
-        className={`admin-status cursor-pointer appearance-none rounded-full border py-1 pl-3 pr-7 text-xs font-semibold uppercase tracking-wider outline-none transition-colors focus-visible:ring-2 focus-visible:ring-cyan-400 admin-status--${current}`}
+        className={`admin-status cursor-pointer appearance-none rounded-full border py-1 pl-3 pr-7 text-xs font-semibold uppercase tracking-wider outline-none transition-colors focus-visible:ring-2 focus-visible:ring-cyan-400 admin-status--${tone?.[current] ?? current}`}
       >
         {options.map((o) => (
           <option key={o.value} value={o.value} className="bg-zinc-950 text-zinc-100">

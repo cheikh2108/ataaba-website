@@ -1,7 +1,8 @@
 import 'server-only'
 import type { RowDataPacket, ResultSetHeader } from 'mysql2/promise'
 import { getPool } from './db'
-import { doublePartners, getFormationBySlug, PROFILS } from '@/data/formations'
+import { loadPublicCatalogue } from './catalogue'
+import { doublePartners, findFormation, isOpen, PROFILS, type Formation } from '@/data/formations'
 
 export const STATUTS = ['nouveau', 'contacte', 'paye', 'annule'] as const
 export type Statut = (typeof STATUTS)[number]
@@ -36,7 +37,10 @@ export interface InscriptionInput {
   email?: string
   formule: 'simple' | 'double'
   formation: string
+  formationTitre: string
   formation2?: string
+  formation2Titre?: string
+  session: string
   profil?: string
 }
 
@@ -75,6 +79,13 @@ function ensureTable() {
           `ALTER TABLE inscriptions ADD COLUMN statut ENUM('nouveau','contacte','paye','annule') NOT NULL DEFAULT 'nouveau'`
         )
       }
+      // Les sessions créées depuis l'admin peuvent avoir un identifiant plus long que 30 caractères.
+      const [len] = await getPool().query<RowDataPacket[]>(
+        `SELECT CHARACTER_MAXIMUM_LENGTH AS n FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'inscriptions' AND COLUMN_NAME = 'session'`
+      )
+      if (Number(len[0]?.n ?? 80) < 80) {
+        await getPool().query(`ALTER TABLE inscriptions MODIFY session VARCHAR(80) NOT NULL`)
+      }
     })
     .catch((err) => {
       tableReady = null
@@ -86,8 +97,9 @@ function ensureTable() {
 const clean = (v: unknown, max: number) =>
   typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, max) : ''
 
-/** Valide et normalise les champs envoyés par le formulaire. */
-export function validateInscription(body: Record<string, unknown>): { data?: InscriptionInput; error?: string } {
+/** Valide et normalise les champs envoyés par le formulaire (formations du catalogue, inscriptions ouvertes). */
+export async function validateInscription(body: Record<string, unknown>): Promise<{ data?: InscriptionInput; error?: string }> {
+  const { formations } = await loadPublicCatalogue()
   const nom = clean(body.nom, 100)
   const prenoms = clean(body.prenoms, 150)
   const telephone = clean(body.telephone, 30)
@@ -101,14 +113,17 @@ export function validateInscription(body: Record<string, unknown>): { data?: Ins
   if (prenoms.length < 2) return { error: 'Indiquez votre ou vos prénom(s).' }
   if (telephone.replace(/\D/g, '').length < 7) return { error: 'Indiquez un numéro de téléphone valide.' }
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { error: "L'adresse email n'est pas valide." }
-  const formation = getFormationBySlug(formationSlug)
+  const formation = findFormation(formations, formationSlug)
   if (!formation) return { error: 'Choisissez une formation.' }
+  if (!isOpen(formation)) return { error: 'Les inscriptions à cette formation sont closes.' }
   if (profil && !PROFILS.includes(profil)) return { error: 'Profil invalide.' }
 
+  let formation2: Formation | undefined
   if (formule === 'double') {
-    const partners = doublePartners(formation)
+    const partners = doublePartners(formation, formations)
     if (!partners.length) return { error: "Le double programme n'est pas proposé pour cette formation." }
-    if (!partners.some((p) => p.slug === formation2Slug)) return { error: 'Choisissez votre deuxième programme.' }
+    formation2 = partners.find((p) => p.slug === formation2Slug)
+    if (!formation2) return { error: 'Choisissez votre deuxième programme.' }
   }
 
   return {
@@ -119,7 +134,10 @@ export function validateInscription(body: Record<string, unknown>): { data?: Ins
       email: email || undefined,
       formule,
       formation: formation.slug,
-      formation2: formule === 'double' ? formation2Slug : undefined,
+      formationTitre: formation.title,
+      formation2: formation2?.slug,
+      formation2Titre: formation2?.title,
+      session: formation.session,
       profil: profil || undefined,
     },
   }
@@ -129,12 +147,10 @@ export function validateInscription(body: Record<string, unknown>): { data?: Ins
 export async function createInscription(input: InscriptionInput): Promise<{ id: number; duplicate: boolean }> {
   await ensureTable()
   const pool = getPool()
-  const f = getFormationBySlug(input.formation)!
-  const f2 = input.formation2 ? getFormationBySlug(input.formation2) : undefined
 
   const [existing] = await pool.query<RowDataPacket[]>(
     `SELECT id FROM inscriptions WHERE telephone = ? AND formation = ? AND formule = ? AND (formation2 <=> ?) LIMIT 1`,
-    [input.telephone, f.slug, input.formule, f2?.slug ?? null]
+    [input.telephone, input.formation, input.formule, input.formation2 ?? null]
   )
   if (existing.length) return { id: existing[0].id as number, duplicate: true }
 
@@ -147,11 +163,11 @@ export async function createInscription(input: InscriptionInput): Promise<{ id: 
       input.telephone,
       input.email ?? null,
       input.formule,
-      f.slug,
-      f.title,
-      f2?.slug ?? null,
-      f2?.title ?? null,
-      f.session,
+      input.formation,
+      input.formationTitre,
+      input.formation2 ?? null,
+      input.formation2Titre ?? null,
+      input.session,
       input.profil ?? null,
     ]
   )
@@ -234,6 +250,23 @@ export function applyAdminFilter(rows: Inscription[], f: AdminFilter) {
   })
 }
 
+export async function countNewInscriptions() {
+  await ensureTable()
+  const [rows] = await getPool().query<RowDataPacket[]>(`SELECT COUNT(*) AS n FROM inscriptions WHERE statut = 'nouveau'`)
+  return Number(rows[0]?.n ?? 0)
+}
+
+/** Nombre d'inscrits (hors annulés) par formation, un double programme comptant dans ses deux formations. */
+export async function countByFormation() {
+  await ensureTable()
+  const [rows] = await getPool().query<RowDataPacket[]>(
+    `SELECT slug, COUNT(*) AS n FROM (
+       SELECT formation AS slug FROM inscriptions WHERE statut <> 'annule'
+       UNION ALL SELECT formation2 FROM inscriptions WHERE statut <> 'annule' AND formation2 IS NOT NULL
+     ) t GROUP BY slug`
+  )
+  return new Map(rows.map((r) => [r.slug as string, Number(r.n)]))
+}
 
 export async function deleteInscription(id: number) {
   await ensureTable()

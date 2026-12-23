@@ -11,16 +11,16 @@ import ScrollProgress from '@/components/ScrollProgress'
 import DecorativeLines from '@/components/DecorativeLines'
 import FormationSignupForm from '@/components/FormationSignupForm'
 import ShareSignupLink from '@/components/ShareSignupLink'
-import { doublePartners, formations, formatFcfa, formatStartDate, getFormationBySlug } from '@/data/formations'
+import { doublePartners, findFormation, formatFcfa, formatStartDate, isOpen, WHATSAPP_DISPLAY, WHATSAPP_NUMBER } from '@/data/formations'
+import { loadPublicCatalogue } from '@/lib/catalogue'
 
 type Props = { params: { slug: string } }
 
-export function generateStaticParams() {
-  return formations.map((f) => ({ slug: f.slug }))
-}
+// Le catalogue se modifie depuis l'espace admin : la page est générée à chaque visite.
+export const dynamic = 'force-dynamic'
 
-export function generateMetadata({ params }: Props): Metadata {
-  const f = getFormationBySlug(params.slug)
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const f = findFormation((await loadPublicCatalogue()).formations, params.slug)
   if (!f) return {}
   const title = `${f.title} — Inscription | ATAABA Academy`
   const description = `${f.tagline} Démarrage : ${formatStartDate(f.startDate)}. Inscription ${formatFcfa(f.registrationFee)}.`
@@ -33,9 +33,11 @@ export function generateMetadata({ params }: Props): Metadata {
   }
 }
 
-export default function FormationDetailPage({ params }: Props) {
-  const f = getFormationBySlug(params.slug)
+export default async function FormationDetailPage({ params }: Props) {
+  const { formations, sessions } = await loadPublicCatalogue()
+  const f = findFormation(formations, params.slug)
   if (!f) notFound()
+  const open = isOpen(f)
 
   const facts = [
     { icon: 'solar:calendar-linear', label: 'Démarrage', value: formatStartDate(f.startDate) },
@@ -55,7 +57,7 @@ export default function FormationDetailPage({ params }: Props) {
       : []),
     { icon: 'solar:gift-linear', label: 'Bonus', value: f.bonus },
   ]
-  const partners = doublePartners(f)
+  const partners = doublePartners(f, formations)
 
   return (
     <>
@@ -166,7 +168,7 @@ export default function FormationDetailPage({ params }: Props) {
 
                 <p className="flex items-center gap-2 text-sm text-zinc-400 font-light">
                   <IconifyIcon icon="solar:diploma-linear" className="text-cyan-400 text-lg" />
-                  {f.session === 'janvier-2027'
+                  {f.session === 'janvier-2027' || f.doubleOffer
                     ? 'Formation pratique, attestation de réussite remise à chaque participant.'
                     : 'Attestation de formation remise à chaque participant.'}
                 </p>
@@ -184,7 +186,24 @@ export default function FormationDetailPage({ params }: Props) {
                     <p className="text-sm text-zinc-500 font-thin mb-6">
                       {f.registrationLabel ?? 'Inscription'} : {formatFcfa(f.registrationFee)} · Mensualité : {formatFcfa(f.monthlyFee)}
                     </p>
-                    <FormationSignupForm defaultSlug={f.slug} />
+                    {open ? (
+                      <FormationSignupForm defaultSlug={f.slug} formations={formations} sessions={sessions} />
+                    ) : (
+                      <div role="status" className="rounded-lg border border-amber-500/30 bg-amber-500/10 p-5">
+                        <p className="text-base text-zinc-100 font-normal">Les inscriptions à cette formation sont closes.</p>
+                        <p className="mt-2 text-sm text-zinc-400 font-light leading-relaxed">
+                          Pour être informé(e) de la prochaine session, écrivez-nous sur WhatsApp au{' '}
+                          <a href={`https://wa.me/${WHATSAPP_NUMBER}`} target="_blank" rel="noopener noreferrer" className="text-cyan-400 hover:underline">
+                            {WHATSAPP_DISPLAY}
+                          </a>{' '}
+                          ou consultez les{' '}
+                          <Link href="/formations" className="text-cyan-400 hover:underline">
+                            formations ouvertes
+                          </Link>
+                          .
+                        </p>
+                      </div>
+                    )}
                   </div>
                   <ShareSignupLink path={`/formations/${f.slug}`} title={f.title} />
                 </div>

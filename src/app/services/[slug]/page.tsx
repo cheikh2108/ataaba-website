@@ -113,7 +113,7 @@ export default async function SectorDetailPage({
               </p>
               <div className="flex flex-wrap items-center justify-center gap-4">
                 <a
-                  href="/contact"
+                  href={`/demo?solution=${sector.solutions.find((s) => s.status === 'ready')?.id ?? ''}`}
                   className="inline-flex items-center gap-3 px-8 py-4 rounded-lg bg-cyan-400 text-on-accent hover:bg-cyan-500 transition-colors duration-300"
                 >
                   <span className="text-sm tracking-widest font-semibold uppercase">

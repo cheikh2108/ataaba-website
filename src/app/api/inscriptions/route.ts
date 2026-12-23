@@ -1,26 +1,10 @@
 import { NextResponse } from 'next/server'
 import { createInscription, validateInscription } from '@/lib/inscriptions'
 import { isDatabaseConfigured } from '@/lib/db'
+import { notify } from '@/lib/notify'
+import { clientIp, tooManyRequests } from '@/lib/rate-limit'
 
 export const dynamic = 'force-dynamic'
-
-// Limite simple par adresse IP : 8 envois toutes les 10 minutes.
-const WINDOW_MS = 10 * 60 * 1000
-const MAX_PER_WINDOW = 8
-const hits = new Map<string, number[]>()
-
-function clientIp(req: Request) {
-  return req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || req.headers.get('x-real-ip') || 'inconnu'
-}
-
-function tooMany(ip: string) {
-  const now = Date.now()
-  const recent = (hits.get(ip) ?? []).filter((t) => now - t < WINDOW_MS)
-  recent.push(now)
-  hits.set(ip, recent)
-  if (hits.size > 5000) hits.clear()
-  return recent.length > MAX_PER_WINDOW
-}
 
 export async function POST(req: Request) {
   let body: Record<string, unknown>
@@ -34,11 +18,12 @@ export async function POST(req: Request) {
   if (typeof body.site_web === 'string' && body.site_web.trim()) {
     return NextResponse.json({ ok: true })
   }
-  if (tooMany(clientIp(req))) {
+  // 8 envois toutes les 10 minutes par adresse IP.
+  if (tooManyRequests('inscriptions', clientIp(req))) {
     return NextResponse.json({ error: 'Trop de tentatives. Réessayez dans quelques minutes.' }, { status: 429 })
   }
 
-  const { data, error } = validateInscription(body)
+  const { data, error } = await validateInscription(body)
   if (!data) return NextResponse.json({ error }, { status: 400 })
 
   if (!isDatabaseConfigured()) {
@@ -46,11 +31,31 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "L'enregistrement en ligne est momentanément indisponible." }, { status: 503 })
   }
 
+  let duplicate = false
   try {
-    const { duplicate } = await createInscription(data)
-    return NextResponse.json({ ok: true, duplicate })
+    ;({ duplicate } = await createInscription(data))
   } catch (err) {
     console.error('[inscriptions] échec enregistrement', err)
     return NextResponse.json({ error: "L'enregistrement en ligne est momentanément indisponible." }, { status: 503 })
   }
+
+  if (!duplicate) {
+    const choix = data.formation2Titre ? `${data.formationTitre} + ${data.formation2Titre}` : data.formationTitre
+    void notify({
+      subject: `Nouvelle inscription : ${data.prenoms} ${data.nom.toUpperCase()} — ${data.formationTitre}`,
+      intro: `Nouvelle inscription à ${data.formule === 'double' ? 'un double programme' : 'une formation'} sur le site.`,
+      fields: [
+        ['Nom', `${data.nom.toUpperCase()} ${data.prenoms}`],
+        ['Téléphone', data.telephone],
+        ['E-mail', data.email],
+        ['Formation', choix],
+        ['Formule', data.formule === 'double' ? 'Double programme' : 'Programme simple'],
+        ['Profil', data.profil],
+      ],
+      adminPath: '/admin/inscriptions',
+      replyTo: data.email,
+    })
+  }
+
+  return NextResponse.json({ ok: true, duplicate })
 }

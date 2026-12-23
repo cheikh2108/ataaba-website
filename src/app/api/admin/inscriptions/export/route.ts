@@ -1,7 +1,7 @@
 import ExcelJS from 'exceljs'
 import { isAdmin } from '@/lib/admin-auth'
 import { applyAdminFilter, formatDateDakar, listInscriptions, parseAdminFilter, STATUT_LABELS } from '@/lib/inscriptions'
-import { formations, sessions } from '@/data/formations'
+import { loadCatalogue } from '@/lib/catalogue'
 
 export const dynamic = 'force-dynamic'
 export const runtime = 'nodejs'
@@ -10,6 +10,7 @@ export const runtime = 'nodejs'
 export async function GET(req: Request) {
   if (!isAdmin()) return new Response('Accès refusé', { status: 401 })
 
+  const { formations, sessions } = await loadCatalogue()
   const params = Object.fromEntries(new URL(req.url).searchParams)
   const filter = parseAdminFilter(params, formations.map((f) => f.slug))
   const formation = filter.formation ? formations.find((f) => f.slug === filter.formation) : undefined

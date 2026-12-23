@@ -18,17 +18,27 @@ export default function ContactPage() {
     message: ''
   })
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
+  const [errorMessage, setErrorMessage] = useState('')
+  const [trap, setTrap] = useState('')
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setStatus('sending')
-
-    // Simuler l'envoi (à remplacer par vraie API)
-    setTimeout(() => {
+    setErrorMessage('')
+    try {
+      const res = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...formData, site_web: trap }),
+      })
+      const json = await res.json().catch(() => ({}))
+      if (!res.ok) throw new Error(json.error || "Le message n'a pas pu être envoyé.")
       setStatus('success')
       setFormData({ name: '', email: '', phone: '', company: '', message: '' })
-      setTimeout(() => setStatus('idle'), 3000)
-    }, 1500)
+    } catch (err) {
+      setStatus('error')
+      setErrorMessage(err instanceof Error ? err.message : "Le message n'a pas pu être envoyé.")
+    }
   }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
@@ -187,10 +197,29 @@ export default function ContactPage() {
                       />
                     </button>
 
+                    {/* Champ piège invisible pour les robots */}
+                    <input
+                      type="text"
+                      name="site_web"
+                      value={trap}
+                      onChange={(e) => setTrap(e.target.value)}
+                      tabIndex={-1}
+                      autoComplete="off"
+                      aria-hidden="true"
+                      className="absolute -left-[9999px] h-0 w-0 opacity-0"
+                    />
+
                     {status === 'success' && (
-                      <div className="p-4 rounded-lg bg-cyan-400/10 border border-cyan-400/30">
-                        <p className="text-sm text-cyan-400 font-light">
-                          Merci! Nous vous répondrons dans les plus brefs délais.
+                      <div role="status" className="p-4 rounded-lg bg-cyan-400/10 border border-cyan-400/30">
+                        <p className="text-sm text-cyan-400 font-normal">
+                          Merci ! Votre message a bien été envoyé. Nous vous répondrons dans les plus brefs délais.
+                        </p>
+                      </div>
+                    )}
+                    {status === 'error' && (
+                      <div role="alert" className="p-4 rounded-lg bg-red-500/10 border border-red-500/30">
+                        <p className="text-sm text-zinc-200 font-normal">
+                          {errorMessage} Vous pouvez aussi nous écrire sur WhatsApp au 78 751 72 72.
                         </p>
                       </div>
                     )}

@@ -1,13 +1,13 @@
-import Image from 'next/image'
 import Link from 'next/link'
-import { cookies } from 'next/headers'
 import { redirect } from 'next/navigation'
 import { revalidatePath } from 'next/cache'
 import IconifyIcon from '@/components/IconifyIcon'
-import ThemeToggle from '@/components/ThemeToggle'
+import AdminShell from '@/components/admin/AdminShell'
 import ConfirmSubmitButton from '@/components/admin/ConfirmSubmitButton'
 import StatusSelect from '@/components/admin/StatusSelect'
-import { ADMIN_COOKIE, isAdmin } from '@/lib/admin-auth'
+import { card, control, kicker, whatsappLink } from '@/components/admin/ui'
+import { isAdmin } from '@/lib/admin-auth'
+import { loadCatalogue } from '@/lib/catalogue'
 import { isDatabaseConfigured } from '@/lib/db'
 import {
   applyAdminFilter,
@@ -21,17 +21,11 @@ import {
   type Inscription,
   type Statut,
 } from '@/lib/inscriptions'
-import { formatFcfa, formations, getFormationBySlug, sessions } from '@/data/formations'
+import { findFormation, formatFcfa, type Formation } from '@/data/formations'
 
 export const dynamic = 'force-dynamic'
 
 // ── Actions serveur ─────────────────────────────────────────────────────────
-async function logout() {
-  'use server'
-  cookies().delete(ADMIN_COOKIE)
-  redirect('/admin/login')
-}
-
 async function remove(formData: FormData) {
   'use server'
   if (!isAdmin()) redirect('/admin/login')
@@ -54,20 +48,16 @@ const dayKey = (d: Date) => d.toLocaleDateString('fr-CA', { timeZone: 'Africa/Da
 const shortDay = (key: string) => new Date(`${key}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' })
 
 /** Frais d'inscription correspondant au choix de la personne (simple ou double programme). */
-function registrationFee(r: Inscription) {
-  const f = getFormationBySlug(r.formation)
+function registrationFee(r: Inscription, formations: Formation[]) {
+  const f = findFormation(formations, r.formation)
   if (!f) return 0
   return r.formule === 'double' && f.doubleOffer ? f.doubleOffer.registrationFee : f.registrationFee
 }
 
 /** Lien WhatsApp vers l'inscrit (numéros sénégalais à 9 chiffres complétés par 221). */
 function whatsappTo(r: Inscription) {
-  let digits = r.telephone.replace(/\D/g, '')
-  if (digits.startsWith('00')) digits = digits.slice(2)
-  if (digits.length === 9) digits = `221${digits}`
   const formation = r.formation2Titre ? `${r.formationTitre} + ${r.formation2Titre}` : r.formationTitre
-  const text = `Bonjour ${r.prenoms}, ici ATAABA au sujet de votre inscription à la formation « ${formation} ».`
-  return `https://wa.me/${digits}?text=${encodeURIComponent(text)}`
+  return whatsappLink(r.telephone, `Bonjour ${r.prenoms}, ici ATAABA au sujet de votre inscription à la formation « ${formation} ».`)
 }
 
 const STATUT_DOT: Record<Statut, string> = {
@@ -77,13 +67,11 @@ const STATUT_DOT: Record<Statut, string> = {
   annule: 'bg-zinc-600',
 }
 
-const card = 'rounded-2xl border border-zinc-800 bg-zinc-950/70 backdrop-blur-sm'
-const kicker = 'text-[11px] font-mono font-medium uppercase tracking-[0.16em] text-zinc-500'
-const control = 'rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-sm text-zinc-100 outline-none focus:border-cyan-400/60'
 
 export default async function AdminInscriptionsPage({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
   if (!isAdmin()) redirect('/admin/login')
 
+  const { sessions, formations } = await loadCatalogue()
   const filter = parseAdminFilter(searchParams, formations.map((f) => f.slug))
   const filtering = Boolean(filter.formation || filter.formule || filter.statut || filter.q)
 
@@ -110,8 +98,8 @@ export default async function AdminInscriptionsPage({ searchParams }: { searchPa
   const todayCount = active.filter((r) => dayKey(r.createdAt) === today).length
   const doubles = active.filter((r) => r.formule === 'double').length
   const paid = all.filter((r) => r.statut === 'paye')
-  const cashed = paid.reduce((s, r) => s + registrationFee(r), 0)
-  const pending = active.filter((r) => r.statut !== 'paye').reduce((s, r) => s + registrationFee(r), 0)
+  const cashed = paid.reduce((s, r) => s + registrationFee(r, formations), 0)
+  const pending = active.filter((r) => r.statut !== 'paye').reduce((s, r) => s + registrationFee(r, formations), 0)
   const byStatut = Object.fromEntries(STATUTS.map((s) => [s, all.filter((r) => r.statut === s).length])) as Record<Statut, number>
 
   // Inscriptions par jour, 30 derniers jours
@@ -138,34 +126,7 @@ export default async function AdminInscriptionsPage({ searchParams }: { searchPa
   const updatedAt = now.toLocaleTimeString('fr-FR', { timeZone: 'Africa/Dakar', hour: '2-digit', minute: '2-digit' })
 
   return (
-    <div className="mx-auto max-w-7xl font-normal text-zinc-300">
-      {/* En-tête */}
-      <header className="mb-10 flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-6">
-        <Link href="/" className="flex items-center gap-4" aria-label="ATAABA — accueil du site">
-          <span className="relative block h-9 w-32">
-            <Image src="/logo-full.png" alt="ATAABA" fill className="object-contain object-left theme-dark-only" sizes="128px" />
-            <Image src="/logo-full-dark.png" alt="ATAABA" fill className="object-contain object-left theme-light-only" sizes="128px" />
-          </span>
-          <span className="hidden sm:inline-block h-6 w-px bg-zinc-800" />
-          <span className={`${kicker} hidden sm:inline`}>Espace admin</span>
-        </Link>
-        <div className="flex flex-wrap items-center gap-2">
-          <ThemeToggle />
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 rounded-full border border-zinc-800 px-4 py-2.5 text-sm font-medium text-zinc-200 hover:border-cyan-400/50 hover:text-cyan-400 transition-colors"
-          >
-            <IconifyIcon icon="solar:arrow-left-linear" className="text-base" />
-            Retour au site
-          </Link>
-          <form action={logout}>
-            <button type="submit" className="inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium text-zinc-500 hover:text-zinc-100 transition-colors">
-              <IconifyIcon icon="solar:logout-2-linear" className="text-base" />
-              Déconnexion
-            </button>
-          </form>
-        </div>
-      </header>
+    <AdminShell active="inscriptions">
 
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
@@ -275,7 +236,7 @@ export default async function AdminInscriptionsPage({ searchParams }: { searchPa
               <ul className="space-y-3">
                 {sessions.flatMap((s) =>
                   formations
-                    .filter((f) => f.session === s.id && (s.id === 'janvier-2027' || perFormation.get(f.slug)))
+                    .filter((f) => f.session === s.id && (s.id === sessions[0]?.id || perFormation.get(f.slug)))
                     .map((f) => {
                       const v = perFormation.get(f.slug) ?? 0
                       return (
@@ -287,7 +248,7 @@ export default async function AdminInscriptionsPage({ searchParams }: { searchPa
                             </div>
                             <div className="h-1.5 rounded-full bg-zinc-900">
                               <div
-                                className={`h-full rounded-full ${s.id === 'janvier-2027' ? 'bg-cyan-400' : 'bg-zinc-500'}`}
+                                className={`h-full rounded-full ${s.id === sessions[0]?.id ? 'bg-cyan-400' : 'bg-zinc-500'}`}
                                 style={{ width: `${(v / maxFormation) * 100}%` }}
                               />
                             </div>
@@ -419,7 +380,7 @@ export default async function AdminInscriptionsPage({ searchParams }: { searchPa
                         >
                           {r.formule === 'double' ? 'Double' : 'Simple'}
                         </span>
-                        <p className="mt-1 text-xs tabular-nums text-zinc-500">{formatFcfa(registrationFee(r))}</p>
+                        <p className="mt-1 text-xs tabular-nums text-zinc-500">{formatFcfa(registrationFee(r, formations))}</p>
                       </td>
                       <td className="px-4 py-3.5 whitespace-nowrap tabular-nums text-zinc-400">{formatDateDakar(r.createdAt)}</td>
                       <td className="px-4 py-3.5">
@@ -451,6 +412,6 @@ export default async function AdminInscriptionsPage({ searchParams }: { searchPa
           )}
         </>
       )}
-    </div>
+    </AdminShell>
   )
 }

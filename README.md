@@ -96,18 +96,24 @@ Ouvrir [http://localhost:3000](http://localhost:3000)
 - Immobilier: 1 solution
 - Finances: 1 solution
 
-### Formations (`src/data/formations.ts`)
-- Rentrée professionnelle janvier 2027 : Business Management, Digital Business, Data & Project Management (programme simple ou double programme)
-- Sessions de décembre 2026 : 6 formations courtes
+### Formations
+Le catalogue (sessions et formations) se gère depuis l'espace admin, onglet **Formations** : ajout, modification, affiche, ordre, inscriptions ouvertes / closes / formation masquée. Au premier lancement, la base est remplie avec les formations de `src/data/formations.ts` ; ce fichier ne sert ensuite que de secours si la base est injoignable. Les affiches envoyées depuis l'admin sont stockées en base (table `medias`) et servies par `/api/media/<id>`.
 
-### Inscriptions aux formations et espace admin
-Le formulaire d'inscription enregistre chaque inscrit (nom, prénom(s), téléphone, email, formule, formation(s), profil) dans une base MySQL ; la table `inscriptions` est créée automatiquement au premier enregistrement.
+### Espace admin (`/admin`)
+Accès par mot de passe (`ADMIN_PASSWORD`). Onglets :
+- **Inscriptions** : chiffres clés, suivi (Nouveau → Contacté → Payé / Annulé), recherche, filtres, WhatsApp / appel, **export Excel** de la sélection
+- **Messages** : messages de la page Contact (non lu, lu, répondu, archivé), réponse par e-mail ou WhatsApp
+- **Demandes de démo** : demandes envoyées depuis le bouton « Demander une démo » des solutions (page `/demo`)
+- **Formations** : gestion du catalogue (voir ci-dessus)
+- **Paramètres** : état de la base et des notifications, e-mail de test
 
-- Liste des inscrits : `/admin` (mot de passe), filtre par formation, suppression, **export Excel**
-- Variables d'environnement (hPanel Hostinger → application Node.js → variables d'environnement) :
-  - Base : le plus simple est hPanel → Bases de données → **Hostinger MySQL → Créer**, qui crée la base et ajoute les variables. Le code accepte `DATABASE_URL=mysql://utilisateur:motdepasse@hote:3306/nom_base` ou des variables séparées `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` (préfixes `MYSQL_` / `DATABASE_` reconnus aussi)
-  - `ADMIN_PASSWORD=...` (mot de passe de l'espace admin ; le changer déconnecte les sessions ouvertes)
-- Sans ces variables, le site fonctionne mais le formulaire propose d'envoyer l'inscription par WhatsApp à la place.
+Toutes les tables (`inscriptions`, `messages`, `demandes_demo`, `catalogue_*`, `medias`) sont créées automatiquement.
+
+### Variables d'environnement (hPanel → Node.js → Variables d'environnement)
+- Base : hPanel → Bases de données → **Hostinger MySQL → Créer**. Le code accepte `DATABASE_URL=mysql://utilisateur:motdepasse@hote:3306/nom_base` ou des variables séparées `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` (préfixes `MYSQL_` / `DATABASE_` reconnus aussi)
+- `ADMIN_PASSWORD` : mot de passe de l'espace admin (le changer déconnecte les sessions ouvertes)
+- Notifications e-mail (facultatif) : `SMTP_HOST` (ex. `smtp.hostinger.com`), `SMTP_PORT` (465), `SMTP_USER`, `SMTP_PASSWORD`, `NOTIFY_EMAIL` (destinataires, séparés par des virgules), `SMTP_FROM` (facultatif)
+- Sans base de données, le site fonctionne : formations d'origine affichées, inscription proposée par WhatsApp.
 
 ### Ressources (6 articles)
 - S&E Bonnes Pratiques
