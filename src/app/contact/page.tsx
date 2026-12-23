@@ -8,6 +8,18 @@ import IconifyIcon from '@/components/IconifyIcon'
 import GrainOverlay from '@/components/GrainOverlay'
 import ScrollProgress from '@/components/ScrollProgress'
 import DecorativeLines from '@/components/DecorativeLines'
+import WhatsAppRelayButton from '@/components/WhatsAppRelayButton'
+
+function contactLines(d: { name: string; email: string; phone: string; company: string; message: string }, recorded: boolean) {
+  return [
+    recorded ? 'Bonjour ATAABA, je viens de vous écrire depuis le site.' : 'Bonjour ATAABA,',
+    d.name && `Nom : ${d.name}`,
+    d.company && `Structure : ${d.company}`,
+    d.phone && `Téléphone : ${d.phone}`,
+    d.email && `E-mail : ${d.email}`,
+    d.message && `\n${d.message}`,
+  ]
+}
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -20,6 +32,8 @@ export default function ContactPage() {
   const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
   const [trap, setTrap] = useState('')
+  // Copie du message envoyé, pour le relayer sur WhatsApp
+  const [sent, setSent] = useState<typeof formData | null>(null)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -34,6 +48,7 @@ export default function ContactPage() {
       const json = await res.json().catch(() => ({}))
       if (!res.ok) throw new Error(json.error || "Le message n'a pas pu être envoyé.")
       setStatus('success')
+      setSent(formData)
       setFormData({ name: '', email: '', phone: '', company: '', message: '' })
     } catch (err) {
       setStatus('error')
@@ -216,13 +231,17 @@ export default function ContactPage() {
                         </p>
                       </div>
                     )}
+                    {status === 'success' && sent && (
+                      <WhatsAppRelayButton lines={contactLines(sent, true)} />
+                    )}
                     {status === 'error' && (
                       <div role="alert" className="p-4 rounded-lg bg-red-500/10 border border-red-500/30">
                         <p className="text-sm text-zinc-200 font-normal">
-                          {errorMessage} Vous pouvez aussi nous écrire sur WhatsApp au 78 751 72 72.
+                          {errorMessage} Vous pouvez envoyer votre message sur WhatsApp à la place.
                         </p>
                       </div>
                     )}
+                    {status === 'error' && <WhatsAppRelayButton lines={contactLines(formData, false)} label="Envoyer sur WhatsApp" />}
                   </form>
                 </div>
 

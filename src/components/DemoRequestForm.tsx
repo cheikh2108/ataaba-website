@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import IconifyIcon from './IconifyIcon'
+import WhatsAppRelayButton from './WhatsAppRelayButton'
 
 const field =
   'w-full px-4 py-3.5 bg-zinc-950/50 border border-zinc-800 rounded-lg text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-cyan-400/50 focus:ring-1 focus:ring-cyan-400/50 transition-all duration-300 font-normal'
@@ -35,6 +36,17 @@ export default function DemoRequestForm({ solutions, defaultSolution = '' }: { s
   }
   const chosen = solutions.find((s) => s.id === form.solution)
   const sectors = [...new Set(solutions.map((s) => s.sectorName))]
+  const whatsappLines = (recorded: boolean) => [
+    recorded
+      ? `Bonjour ATAABA, je viens de demander une démonstration${chosen ? ` de ${chosen.name}` : ''} sur le site.`
+      : `Bonjour ATAABA, je souhaite une démonstration${chosen ? ` de ${chosen.name}` : ''}.`,
+    form.nom && `Nom : ${form.nom}`,
+    form.fonction && `Fonction : ${form.fonction}`,
+    form.organisation && `Structure : ${form.organisation}`,
+    form.telephone && `Téléphone : ${form.telephone}`,
+    form.email && `E-mail : ${form.email}`,
+    form.message && `Besoin : ${form.message}`,
+  ]
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -51,6 +63,7 @@ export default function DemoRequestForm({ solutions, defaultSolution = '' }: { s
 
   if (status.kind === 'sent') {
     return (
+      <div className="space-y-4">
       <div role="status" className="flex items-start gap-4 rounded-xl border border-cyan-400/30 bg-cyan-400/10 p-6">
         <IconifyIcon icon="solar:check-circle-bold" className="mt-0.5 shrink-0 text-2xl text-cyan-400" />
         <div>
@@ -60,6 +73,8 @@ export default function DemoRequestForm({ solutions, defaultSolution = '' }: { s
             {chosen ? ` et vous présenter ${chosen.name}` : ''}.
           </p>
         </div>
+      </div>
+      <WhatsAppRelayButton lines={whatsappLines(true)} />
       </div>
     )
   }
@@ -155,9 +170,10 @@ export default function DemoRequestForm({ solutions, defaultSolution = '' }: { s
 
       {status.kind === 'error' && (
         <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 p-4 text-sm text-zinc-200">
-          {status.message}
+          {status.message} Vous pouvez envoyer votre demande sur WhatsApp à la place.
         </p>
       )}
+      {status.kind === 'error' && <WhatsAppRelayButton lines={whatsappLines(false)} label="Envoyer sur WhatsApp" />}
 
       <button
         type="submit"
