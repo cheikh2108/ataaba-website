@@ -105,7 +105,7 @@ Le formulaire d'inscription enregistre chaque inscrit (nom, prénom(s), téléph
 
 - Liste des inscrits : `/admin` (mot de passe), filtre par formation, suppression, **export Excel**
 - Variables d'environnement (hPanel Hostinger → application Node.js → variables d'environnement) :
-  - `DATABASE_URL=mysql://utilisateur:motdepasse@hote:3306/nom_base` (base créée dans hPanel → Bases de données → MySQL)
+  - Base : le plus simple est hPanel → Bases de données → **Hostinger MySQL → Créer**, qui crée la base et ajoute les variables. Le code accepte `DATABASE_URL=mysql://utilisateur:motdepasse@hote:3306/nom_base` ou des variables séparées `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` (préfixes `MYSQL_` / `DATABASE_` reconnus aussi)
   - `ADMIN_PASSWORD=...` (mot de passe de l'espace admin ; le changer déconnecte les sessions ouvertes)
 - Sans ces variables, le site fonctionne mais le formulaire propose d'envoyer l'inscription par WhatsApp à la place.
 
