@@ -11,6 +11,13 @@ module.exports = {
         inter: ['var(--font-inter)', 'sans-serif'],
         mono: ['var(--font-jetbrains-mono)', 'monospace'],
       },
+      // Lisibilité : les graisses très fines (100–200) rendaient les textes pâles.
+      // Les grands titres gardent un style léger (300) via globals.css.
+      fontWeight: {
+        thin: '400',
+        extralight: '300',
+        light: '400',
+      },
       colors: {
         // Couleurs pilotées par des variables CSS (globals.css) : mode sombre par défaut,
         // mode clair quand <html> porte la classe « light ».

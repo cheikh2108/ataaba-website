@@ -14,9 +14,10 @@
   --zinc-100: 244 244 245;
   --zinc-200: 228 228 231;
   --zinc-300: 212 212 216;
-  --zinc-400: 161 161 170;
-  --zinc-500: 113 113 122;
-  --zinc-600: 82 82 91;
+  /* 400 à 600 éclaircis pour la lisibilité du texte sur fond sombre (contraste ≥ 4,5:1 pour 500) */
+  --zinc-400: 185 185 194;
+  --zinc-500: 150 150 160;
+  --zinc-600: 115 115 125;
   --zinc-700: 63 63 70;
   --zinc-800: 39 39 42;
   --zinc-900: 24 24 27;
@@ -34,10 +35,11 @@ html.light {
   --zinc-50: 9 9 11;
   --zinc-100: 24 24 27;
   --zinc-200: 39 39 42;
-  --zinc-300: 63 63 70;
-  --zinc-400: 82 82 91;
-  --zinc-500: 113 113 122;
-  --zinc-600: 161 161 170;
+  /* 300 à 600 foncés pour la lisibilité du texte sur fond clair */
+  --zinc-300: 45 45 52;
+  --zinc-400: 63 63 70;
+  --zinc-500: 88 88 97;
+  --zinc-600: 120 120 130;
   --zinc-700: 212 212 216;
   --zinc-800: 228 228 231;
   --zinc-900: 244 244 245;
@@ -80,6 +82,12 @@ html.theme-switching * {
 body {
   font-family: var(--font-inter);
   background-color: rgb(var(--bg));
+}
+
+/* Les grands titres gardent leur style léger ; le texte courant est en graisse normale (tailwind.config.js). */
+:is(h1, h2).font-thin,
+:is(h1, h2).font-extralight {
+  font-weight: 300;
 }
 
 /* ============================================
