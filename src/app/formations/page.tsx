@@ -8,7 +8,8 @@ import GrainOverlay from '@/components/GrainOverlay'
 import ScrollProgress from '@/components/ScrollProgress'
 import DecorativeLines from '@/components/DecorativeLines'
 import FormationSignupForm from '@/components/FormationSignupForm'
-import { formations, formatFcfa, formatStartDate } from '@/data/formations'
+import Image from 'next/image'
+import { formations, formatFcfa, formatStartDate, sessions, type Formation } from '@/data/formations'
 
 export const metadata: Metadata = {
   title: 'Formations professionnelles | ATAABA Academy',
@@ -42,8 +43,8 @@ export default function FormationsPage() {
               </h1>
 
               <p className="text-base md:text-lg text-zinc-400 leading-relaxed max-w-3xl font-thin mb-10">
-                Sessions de décembre 2026 : inscriptions ouvertes. Attestation de formation remise à chaque participant et
-                cours d&apos;anglais offert.
+                Rentrée professionnelle de janvier 2027 : Business Management, Digital Business et Data &amp; Project
+                Management. Inscriptions ouvertes, places limitées, anglais professionnel offert.
               </p>
 
               <a
@@ -56,69 +57,126 @@ export default function FormationsPage() {
             </div>
           </section>
 
-          {/* Formations Grid */}
-          <section className="relative px-4 sm:px-6 md:pl-32 lg:pl-48 md:pr-6 lg:pr-12 pb-20">
-            <div className="max-w-7xl">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {formations.map((formation) => (
-                  <Link
-                    key={formation.slug}
-                    href={`/formations/${formation.slug}`}
-                    className="group relative flex flex-col overflow-hidden rounded-xl border border-zinc-800/80 bg-zinc-950/40 backdrop-blur-sm hover:border-cyan-500/50 transition-all duration-700"
-                  >
-                    <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
-
-                    <div className="relative z-10 flex flex-1 flex-col p-8">
-                      <div className="flex items-start justify-between mb-6">
-                        <div className="size-14 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center group-hover:border-cyan-500/50 group-hover:shadow-[0_0_20px_rgba(34,211,238,0.15)] transition-all duration-500">
-                          <IconifyIcon icon={formation.icon} className="text-2xl text-zinc-500 group-hover:text-cyan-400 transition-colors duration-500" />
-                        </div>
-                        <div className="text-right">
-                          <div className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider">Démarrage</div>
-                          <div className="text-sm text-cyan-400 font-light">{formatStartDate(formation.startDate)}</div>
-                        </div>
+          {/* Formations, groupées par session */}
+          {sessions.map((session, si) => {
+            const list = formations.filter((f) => f.session === session.id)
+            if (!list.length) return null
+            return (
+              <section key={session.id} id={session.id} className="relative px-4 sm:px-6 md:pl-32 lg:pl-48 md:pr-6 lg:pr-12 pb-20 scroll-mt-24">
+                <div className="max-w-7xl">
+                  <div className={`mb-10 grid gap-8 ${si === 0 ? 'lg:grid-cols-[1fr_17rem] lg:items-end' : ''}`}>
+                    <div>
+                      <div className="flex items-center gap-3 mb-4">
+                        <span className="text-xs tracking-widest text-cyan-400 uppercase font-light">
+                          {si === 0 ? 'Nouvelle session' : 'Sessions en cours'}
+                        </span>
+                        <div className="h-[1px] w-12 bg-cyan-400/30"></div>
                       </div>
-
-                      <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-2">{formation.category}</span>
-                      <h2 className="text-xl font-light text-zinc-100 mb-3 group-hover:text-cyan-400 transition-colors duration-300 leading-tight">
-                        {formation.title}
-                      </h2>
-                      <p className="text-sm text-zinc-500 leading-relaxed font-thin group-hover:text-zinc-400 transition-colors duration-300 mb-6">
-                        {formation.tagline}
-                      </p>
-
-                      <div className="space-y-2 mb-6 mt-auto">
-                        <div className="flex items-center gap-2 text-xs text-zinc-500">
-                          <IconifyIcon icon="solar:clock-circle-linear" className="text-cyan-400/60" />
-                          <span className="font-thin">
-                            {formation.duration}
-                            {formation.format ? ` · ${formation.format}` : ''}
-                          </span>
+                      <h2 className="text-2xl md:text-4xl font-light text-zinc-100 tracking-tight mb-3">{session.title}</h2>
+                      <p className="text-sm md:text-base text-zinc-400 font-thin max-w-3xl leading-relaxed">{session.subtitle}</p>
+                      {si === 0 && (
+                        <div className="mt-6 grid max-w-xl grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div className="rounded-xl border border-zinc-800/80 bg-zinc-950/40 p-4">
+                            <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 mb-1">Programme simple</div>
+                            <div className="text-sm text-zinc-100 font-light">Inscription {formatFcfa(35000)} · {formatFcfa(25000)} / mois</div>
+                          </div>
+                          <div className="rounded-xl border border-cyan-400/30 bg-cyan-400/5 p-4">
+                            <div className="text-[10px] font-mono uppercase tracking-wider text-cyan-400 mb-1">Double programme</div>
+                            <div className="text-sm text-zinc-100 font-light">Inscription {formatFcfa(45000)} · {formatFcfa(45000)} / mois</div>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-2 text-xs text-zinc-500">
-                          <IconifyIcon icon="solar:user-speak-linear" className="text-cyan-400/60" />
-                          <span className="font-thin">{formation.trainer.name}</span>
-                        </div>
-                        <div className="flex items-center gap-2 text-xs text-zinc-500">
-                          <IconifyIcon icon="solar:wallet-linear" className="text-cyan-400/60" />
-                          <span className="font-thin">
-                            Inscription {formatFcfa(formation.registrationFee)} · {formatFcfa(formation.monthlyFee)} / mois
-                          </span>
-                        </div>
-                      </div>
-
-                      <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-cyan-400 group-hover:text-cyan-300 transition-colors">
-                        Programme et inscription
-                        <IconifyIcon icon="solar:arrow-right-linear" className="text-sm group-hover:translate-x-1 transition-transform" />
-                      </span>
+                      )}
                     </div>
+                    {si === 0 && (
+                      <div className="hidden lg:block overflow-hidden rounded-xl border border-zinc-800/80">
+                        <Image
+                          src="/formations/rentree-janvier-2027.jpg"
+                          alt="Affiche — Rentrée professionnelle de janvier 2027"
+                          width={1080}
+                          height={1350}
+                          className="w-full h-auto"
+                          sizes="17rem"
+                        />
+                      </div>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    {list.map((formation: Formation) => (
+                      <Link
+                        key={formation.slug}
+                        href={`/formations/${formation.slug}`}
+                        className="group relative flex flex-col overflow-hidden rounded-xl border border-zinc-800/80 bg-zinc-950/40 backdrop-blur-sm hover:border-cyan-500/50 transition-all duration-700"
+                      >
+                        <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
 
-                    <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-zinc-800 to-transparent group-hover:via-cyan-500/50 transition-colors duration-700" />
-                  </Link>
-                ))}
-              </div>
-            </div>
-          </section>
+                        <div className="relative z-10 flex flex-1 flex-col p-8">
+                          <div className="flex items-start justify-between mb-6">
+                            <div className="size-14 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center group-hover:border-cyan-500/50 group-hover:shadow-[0_0_20px_rgba(34,211,238,0.15)] transition-all duration-500">
+                              <IconifyIcon icon={formation.icon} className="text-2xl text-zinc-500 group-hover:text-cyan-400 transition-colors duration-500" />
+                            </div>
+                            <div className="text-right">
+                              <div className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider">Démarrage</div>
+                              <div className="text-sm text-cyan-400 font-light">{formatStartDate(formation.startDate)}</div>
+                            </div>
+                          </div>
+
+                          <span className="text-[10px] font-mono text-zinc-500 uppercase tracking-wider mb-2">{formation.category}</span>
+                          <h2 className="text-xl font-light text-zinc-100 mb-3 group-hover:text-cyan-400 transition-colors duration-300 leading-tight">
+                            {formation.title}
+                          </h2>
+                          <p className="text-sm text-zinc-500 leading-relaxed font-thin group-hover:text-zinc-400 transition-colors duration-300 mb-6">
+                            {formation.tagline}
+                          </p>
+
+                          <div className="space-y-2 mb-6 mt-auto">
+                            <div className="flex items-center gap-2 text-xs text-zinc-500">
+                              <IconifyIcon icon="solar:clock-circle-linear" className="text-cyan-400/60" />
+                              <span className="font-thin">
+                                {formation.duration}
+                                {formation.format ? ` · ${formation.format}` : ''}
+                              </span>
+                            </div>
+                            {formation.trainer ? (
+                              <div className="flex items-center gap-2 text-xs text-zinc-500">
+                                <IconifyIcon icon="solar:user-speak-linear" className="text-cyan-400/60" />
+                                <span className="font-thin">{formation.trainer.name}</span>
+                              </div>
+                            ) : formation.location ? (
+                              <div className="flex items-center gap-2 text-xs text-zinc-500">
+                                <IconifyIcon icon="solar:map-point-linear" className="text-cyan-400/60" />
+                                <span className="font-thin">{formation.location}</span>
+                              </div>
+                            ) : null}
+                            <div className="flex items-center gap-2 text-xs text-zinc-500">
+                              <IconifyIcon icon="solar:wallet-linear" className="text-cyan-400/60" />
+                              <span className="font-thin">
+                                Inscription {formatFcfa(formation.registrationFee)} · {formatFcfa(formation.monthlyFee)} / mois
+                              </span>
+                            </div>
+                            {formation.doubleOffer && (
+                              <div className="flex items-center gap-2 text-xs text-zinc-500">
+                                <IconifyIcon icon="solar:layers-minimalistic-linear" className="text-cyan-400/60" />
+                                <span className="font-thin">
+                                  Double programme : {formatFcfa(formation.doubleOffer.registrationFee)} · {formatFcfa(formation.doubleOffer.monthlyFee)} / mois
+                                </span>
+                              </div>
+                            )}
+                          </div>
+
+                          <span className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-cyan-400 group-hover:text-cyan-300 transition-colors">
+                            Programme et inscription
+                            <IconifyIcon icon="solar:arrow-right-linear" className="text-sm group-hover:translate-x-1 transition-transform" />
+                          </span>
+                        </div>
+
+                        <div className="absolute bottom-0 left-0 right-0 h-[1px] bg-gradient-to-r from-transparent via-zinc-800 to-transparent group-hover:via-cyan-500/50 transition-colors duration-700" />
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              </section>
+            )
+          })}
 
           {/* Formulaire + Formation sur mesure */}
           <section id="inscription" className="relative px-4 sm:px-6 md:pl-32 lg:pl-48 md:pr-6 lg:pr-12 pb-20 scroll-mt-24">

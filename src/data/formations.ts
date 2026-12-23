@@ -15,7 +15,9 @@ export interface ProgrammeModule {
 export interface Formation {
   slug: string
   title: string
-  category: 'Communication' | 'Marketing' | 'Juridique'
+  category: 'Communication' | 'Marketing' | 'Juridique' | 'Management' | 'Digital' | 'Data & Projets'
+  /** Session à laquelle appartient la formation (sert à grouper la page Formations) */
+  session: SessionId
   tagline: string
   /** Date de démarrage au format AAAA-MM-JJ, ou null si « inscriptions ouvertes » sans date fixée */
   startDate: string | null
@@ -26,12 +28,32 @@ export interface Formation {
   /** Libellé si l'inscription est unique pour plusieurs modules */
   registrationLabel?: string
   programme: ProgrammeModule[]
-  trainer: Trainer
+  trainer?: Trainer
   bonus: string
+  /** Lieu, si la formation a une partie en présentiel */
+  location?: string
+  /** Formule « double programme » proposée avec cette formation */
+  doubleOffer?: { registrationFee: number; monthlyFee: number }
   limitedSeats?: boolean
   poster: string
   icon: string
 }
+
+export type SessionId = 'janvier-2027' | 'decembre-2026'
+
+export const sessions: { id: SessionId; title: string; subtitle: string }[] = [
+  {
+    id: 'janvier-2027',
+    title: 'Rentrée professionnelle — janvier 2027',
+    subtitle:
+      "3 programmes d'excellence de 3 mois, en présentiel à Rufisque et en ligne. Programme simple ou double programme, attestation de réussite et anglais professionnel offert.",
+  },
+  {
+    id: 'decembre-2026',
+    title: 'Sessions de décembre 2026',
+    subtitle: "Formations courtes avec attestation de formation et cours d'anglais gratuit.",
+  },
+]
 
 export const WHATSAPP_NUMBER = '221787517272'
 export const WHATSAPP_DISPLAY = '78 751 72 72'
@@ -45,10 +67,105 @@ const SOW_FALL: Trainer = {
   role: "Juriste — 10 ans d'expérience professionnelle",
 }
 const BONUS = "Cours d'anglais gratuit"
+const BONUS_PRO = 'Anglais professionnel offert'
+const HYBRIDE = 'Hybride — présentiel et en ligne'
+const RUFISQUE = 'Rufisque, Sénégal'
+const DOUBLE = { registrationFee: 45000, monthlyFee: 45000 }
 
 export const formations: Formation[] = [
+  // ── Rentrée professionnelle — janvier 2027 ──────────────────────────────
+  {
+    slug: 'business-management',
+    session: 'janvier-2027',
+    title: 'Business Management',
+    category: 'Management',
+    tagline: 'Management, performance, finance, droit et communication : pilotez une organisation avec méthode.',
+    startDate: '2027-01-12',
+    duration: '3 mois',
+    format: HYBRIDE,
+    location: RUFISQUE,
+    registrationFee: 35000,
+    monthlyFee: 25000,
+    doubleOffer: DOUBLE,
+    programme: [
+      {
+        items: [
+          'Management et gestion de la performance',
+          'Gestion financière et budgétaire',
+          'Droit des entreprises et organisations',
+          'Marketing et communication',
+          'Tableaux de bord et outils de pilotage',
+        ],
+      },
+    ],
+    bonus: BONUS_PRO,
+    limitedSeats: true,
+    poster: '/formations/business-management.jpg',
+    icon: 'solar:case-minimalistic-linear',
+  },
+  {
+    slug: 'digital-business',
+    session: 'janvier-2027',
+    title: 'Digital Business Program',
+    category: 'Digital',
+    tagline: 'Maîtrisez le digital et développez de nouvelles opportunités.',
+    startDate: '2027-01-13',
+    duration: '3 mois',
+    format: HYBRIDE,
+    location: RUFISQUE,
+    registrationFee: 35000,
+    monthlyFee: 25000,
+    doubleOffer: DOUBLE,
+    programme: [
+      {
+        items: [
+          'Intelligence artificielle appliquée',
+          'Marketing digital et réseaux sociaux',
+          'Infographie et création vidéo',
+          'E-commerce et vente en ligne',
+          'Digitalisation des entreprises',
+        ],
+      },
+    ],
+    bonus: BONUS_PRO,
+    limitedSeats: true,
+    poster: '/formations/digital-business.jpg',
+    icon: 'solar:laptop-minimalistic-linear',
+  },
+  {
+    slug: 'data-project-management',
+    session: 'janvier-2027',
+    title: 'Data & Project Management Program',
+    category: 'Data & Projets',
+    tagline: 'Transformez les données en décisions et les projets en résultats.',
+    startDate: '2027-01-15',
+    duration: '3 mois',
+    format: HYBRIDE,
+    location: RUFISQUE,
+    registrationFee: 35000,
+    monthlyFee: 25000,
+    doubleOffer: DOUBLE,
+    programme: [
+      {
+        items: [
+          'Planification et gestion de projets',
+          'Excel avancé et Power BI',
+          'Collecte de données avec KoboToolbox',
+          'Analyse de données et tableaux de bord',
+          'Suivi-évaluation et gestion axée sur les résultats',
+        ],
+      },
+    ],
+    bonus: BONUS_PRO,
+    limitedSeats: true,
+    poster: '/formations/data-project-management.jpg',
+    icon: 'solar:chart-square-linear',
+  },
+
+  // ── Sessions de décembre 2026 ───────────────────────────────────────────
   {
     slug: 'marketing-digital-e-reputation',
+    session: 'decembre-2026',
     title: "Marketing digital et gestion de l'e-réputation",
     category: 'Marketing',
     tagline: 'Développez votre visibilité, attirez des clients et boostez vos ventes grâce au digital !',
@@ -78,6 +195,7 @@ export const formations: Formation[] = [
   },
   {
     slug: 'communication-entreprise',
+    session: 'decembre-2026',
     title: "Communication d'entreprise et stratégie de communication",
     category: 'Communication',
     tagline: "Maîtrisez l'art de communiquer efficacement et de valoriser votre organisation !",
@@ -103,6 +221,7 @@ export const formations: Formation[] = [
   },
   {
     slug: 'droit-des-affaires',
+    session: 'decembre-2026',
     title: 'Droit des affaires et gestion juridique des entreprises',
     category: 'Juridique',
     tagline: 'Transforme ton savoir en opportunité !',
@@ -129,6 +248,7 @@ export const formations: Formation[] = [
   },
   {
     slug: 'droit-affaires-conformite',
+    session: 'decembre-2026',
     title: 'Double formation : Droit des affaires & Conformité réglementaire',
     category: 'Juridique',
     tagline: 'Deux modules complémentaires pour sécuriser juridiquement votre activité.',
@@ -163,6 +283,7 @@ export const formations: Formation[] = [
   },
   {
     slug: 'art-oratoire-prise-de-parole',
+    session: 'decembre-2026',
     title: 'Art oratoire et prise de parole en public',
     category: 'Communication',
     tagline: 'Osez prendre la parole, captivez votre auditoire et convainquez avec assurance !',
@@ -191,6 +312,7 @@ export const formations: Formation[] = [
   },
   {
     slug: 'conformite-reglementaire',
+    session: 'decembre-2026',
     title: 'Conformité réglementaire et gestion des risques juridiques',
     category: 'Juridique',
     tagline: 'Maîtrisez les obligations réglementaires et protégez votre organisation.',
@@ -217,6 +339,11 @@ export const formations: Formation[] = [
   },
 ]
 
+/** Programmes pouvant être combinés dans un « double programme » (même session, avec offre double). */
+export function doublePartners(f: Formation) {
+  return f.doubleOffer ? formations.filter((x) => x.session === f.session && x.slug !== f.slug && x.doubleOffer) : []
+}
+
 export function getFormationBySlug(slug: string) {
   return formations.find((f) => f.slug === slug)
 }
@@ -235,19 +362,26 @@ export function formatStartDate(date: string | null) {
   })
 }
 
+export const PROFILS = ['Étudiant(e)', 'Salarié(e)', "Chef d'entreprise / entrepreneur", "En recherche d'emploi", 'Autre']
+
 /** Lien WhatsApp avec le message d'inscription pré-rempli. */
 export function whatsappSignupUrl(details: {
   formation?: Formation
+  formation2?: Formation
   name?: string
   phone?: string
   email?: string
   profile?: string
+  recorded?: boolean
 }) {
+  const { formation: f, formation2: f2 } = details
   const lines = [
-    "Bonjour ATAABA, je souhaite m'inscrire à une formation.",
+    details.recorded
+      ? "Bonjour ATAABA, je viens de m'inscrire sur le site."
+      : "Bonjour ATAABA, je souhaite m'inscrire à une formation.",
     '',
-    `Formation : ${details.formation ? details.formation.title : '(à préciser)'}`,
-    details.formation?.startDate ? `Démarrage : ${formatStartDate(details.formation.startDate)}` : '',
+    f2 ? `Double programme : ${f?.title} + ${f2.title}` : `Formation : ${f ? f.title : '(à préciser)'}`,
+    f?.startDate ? `Démarrage : ${formatStartDate(f.startDate)}` : '',
     details.name ? `Nom : ${details.name}` : '',
     details.phone ? `Téléphone : ${details.phone}` : '',
     details.email ? `Email : ${details.email}` : '',

@@ -96,13 +96,18 @@ Ouvrir [http://localhost:3000](http://localhost:3000)
 - Immobilier: 1 solution
 - Finances: 1 solution
 
-### Formations (6 cours)
-- Suivi-Évaluation
-- Systèmes d'Information DHIS2
-- Power BI & Data Viz
-- Gestion de Projets
-- Excel & Gestion de Données
-- Digitalisation des Processus
+### Formations (`src/data/formations.ts`)
+- Rentrée professionnelle janvier 2027 : Business Management, Digital Business, Data & Project Management (programme simple ou double programme)
+- Sessions de décembre 2026 : 6 formations courtes
+
+### Inscriptions aux formations et espace admin
+Le formulaire d'inscription enregistre chaque inscrit (nom, prénom(s), téléphone, email, formule, formation(s), profil) dans une base MySQL ; la table `inscriptions` est créée automatiquement au premier enregistrement.
+
+- Liste des inscrits : `/admin` (mot de passe), filtre par formation, suppression, **export Excel**
+- Variables d'environnement (hPanel Hostinger → application Node.js → variables d'environnement) :
+  - `DATABASE_URL=mysql://utilisateur:motdepasse@hote:3306/nom_base` (base créée dans hPanel → Bases de données → MySQL)
+  - `ADMIN_PASSWORD=...` (mot de passe de l'espace admin ; le changer déconnecte les sessions ouvertes)
+- Sans ces variables, le site fonctionne mais le formulaire propose d'envoyer l'inscription par WhatsApp à la place.
 
 ### Ressources (6 articles)
 - S&E Bonnes Pratiques

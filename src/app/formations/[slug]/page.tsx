@@ -11,7 +11,7 @@ import ScrollProgress from '@/components/ScrollProgress'
 import DecorativeLines from '@/components/DecorativeLines'
 import FormationSignupForm from '@/components/FormationSignupForm'
 import ShareSignupLink from '@/components/ShareSignupLink'
-import { formations, formatFcfa, formatStartDate, getFormationBySlug } from '@/data/formations'
+import { doublePartners, formations, formatFcfa, formatStartDate, getFormationBySlug } from '@/data/formations'
 
 type Props = { params: { slug: string } }
 
@@ -41,10 +41,21 @@ export default function FormationDetailPage({ params }: Props) {
     { icon: 'solar:calendar-linear', label: 'Démarrage', value: formatStartDate(f.startDate) },
     { icon: 'solar:clock-circle-linear', label: 'Durée', value: f.duration },
     ...(f.format ? [{ icon: 'solar:monitor-linear', label: 'Format', value: f.format }] : []),
+    ...(f.location ? [{ icon: 'solar:map-point-linear', label: 'Lieu', value: f.location }] : []),
     { icon: 'solar:ticket-linear', label: f.registrationLabel ?? 'Inscription', value: formatFcfa(f.registrationFee) },
     { icon: 'solar:wallet-linear', label: 'Mensualité', value: formatFcfa(f.monthlyFee) },
+    ...(f.doubleOffer
+      ? [
+          {
+            icon: 'solar:layers-minimalistic-linear',
+            label: 'Double programme',
+            value: `${formatFcfa(f.doubleOffer.registrationFee)} + ${formatFcfa(f.doubleOffer.monthlyFee)} / mois`,
+          },
+        ]
+      : []),
     { icon: 'solar:gift-linear', label: 'Bonus', value: f.bonus },
   ]
+  const partners = doublePartners(f)
 
   return (
     <>
@@ -122,20 +133,42 @@ export default function FormationDetailPage({ params }: Props) {
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-zinc-800/80 bg-zinc-950/40 p-6 flex items-start gap-4">
-                  <div className="size-12 shrink-0 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center">
-                    <IconifyIcon icon="solar:user-speak-linear" className="text-2xl text-cyan-400" />
+                {f.trainer && (
+                  <div className="rounded-xl border border-zinc-800/80 bg-zinc-950/40 p-6 flex items-start gap-4">
+                    <div className="size-12 shrink-0 rounded-xl bg-zinc-900 border border-zinc-800 flex items-center justify-center">
+                      <IconifyIcon icon="solar:user-speak-linear" className="text-2xl text-cyan-400" />
+                    </div>
+                    <div>
+                      <p className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 mb-1">Formation animée par</p>
+                      <p className="text-lg text-zinc-100 font-light">{f.trainer.name}</p>
+                      <p className="text-sm text-zinc-500 font-thin">{f.trainer.role}</p>
+                    </div>
                   </div>
-                  <div>
-                    <p className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 mb-1">Formation animée par</p>
-                    <p className="text-lg text-zinc-100 font-light">{f.trainer.name}</p>
-                    <p className="text-sm text-zinc-500 font-thin">{f.trainer.role}</p>
+                )}
+
+                {partners.length > 0 && (
+                  <div className="rounded-xl border border-cyan-400/20 bg-cyan-400/5 p-6">
+                    <p className="text-[10px] font-mono uppercase tracking-wider text-cyan-400 mb-2">Double programme</p>
+                    <p className="text-sm text-zinc-300 font-light leading-relaxed">
+                      Combinez ce programme avec{' '}
+                      {partners.map((p, i) => (
+                        <span key={p.slug}>
+                          {i > 0 && ' ou '}
+                          <Link href={`/formations/${p.slug}`} className="text-cyan-400 hover:text-cyan-300 underline-offset-4 hover:underline">
+                            {p.title}
+                          </Link>
+                        </span>
+                      ))}{' '}
+                      : inscription {formatFcfa(f.doubleOffer!.registrationFee)}, puis {formatFcfa(f.doubleOffer!.monthlyFee)} par mois.
+                    </p>
                   </div>
-                </div>
+                )}
 
                 <p className="flex items-center gap-2 text-sm text-zinc-400 font-light">
                   <IconifyIcon icon="solar:diploma-linear" className="text-cyan-400 text-lg" />
-                  Attestation de formation remise à chaque participant.
+                  {f.session === 'janvier-2027'
+                    ? 'Formation pratique, attestation de réussite remise à chaque participant.'
+                    : 'Attestation de formation remise à chaque participant.'}
                 </p>
 
                 <div className="overflow-hidden rounded-xl border border-zinc-800/80 max-w-md">
